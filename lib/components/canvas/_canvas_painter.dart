@@ -2,9 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:one_dollar_unistroke_recognizer/one_dollar_unistroke_recognizer.dart';
 import 'package:path_drawing/path_drawing.dart';
-import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/canvas/_circle_stroke.dart';
 import 'package:saber/components/canvas/_rectangle_stroke.dart';
 import 'package:saber/components/canvas/_stroke.dart';
@@ -13,6 +11,7 @@ import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
 import 'package:saber/data/tools/select.dart';
+import 'package:saber/data/tools/shape_fitting.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 
 class CanvasPainter extends CustomPainter {
@@ -192,7 +191,7 @@ class CanvasPainter extends CustomPainter {
   }
 
   void _drawDetectedShape(Canvas canvas) {
-    final shape = ShapePen.detectedShape;
+    final shape = ShapePen.fittedShape;
     if (shape == null) return;
 
     final color = currentStroke?.color.withInversion(invert) ?? Colors.black;
@@ -201,30 +200,13 @@ class CanvasPainter extends CustomPainter {
       ..style = .stroke
       ..strokeWidth = currentStroke?.options.size ?? 3;
 
-    switch (shape.name) {
-      case null:
-        break;
-      case DefaultUnistrokeNames.line:
-        var (firstPoint, lastPoint) = shape.convertToLine();
-        (firstPoint, lastPoint) = Stroke.snapLine(
-          firstPoint is PointVector
-              ? firstPoint
-              : PointVector.fromOffset(offset: firstPoint),
-          lastPoint is PointVector
-              ? lastPoint
-              : PointVector.fromOffset(offset: lastPoint),
-        );
-        canvas.drawLine(firstPoint, lastPoint, shapePaint);
-      case DefaultUnistrokeNames.rectangle:
-        final rect = shape.convertToRect();
-        canvas.drawRect(rect, shapePaint);
-      case DefaultUnistrokeNames.circle:
-        final (center, radius) = shape.convertToCircle();
+    switch (shape) {
+      case FittedCircle(:final center, :final radius):
         canvas.drawCircle(center, radius, shapePaint);
-      case DefaultUnistrokeNames.triangle:
-      case DefaultUnistrokeNames.star:
-        final polygon = shape.convertToCanonicalPolygon();
-        canvas.drawPath(Path()..addPolygon(polygon, true), shapePaint);
+      case FittedLine(:final start, :final end):
+        canvas.drawLine(start, end, shapePaint);
+      case FittedPolygon(:final vertices, :final isClosed):
+        canvas.drawPath(Path()..addPolygon(vertices, isClosed), shapePaint);
     }
   }
 

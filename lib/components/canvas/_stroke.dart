@@ -10,6 +10,7 @@ import 'package:saber/components/canvas/_circle_stroke.dart';
 import 'package:saber/components/canvas/_rectangle_stroke.dart';
 import 'package:saber/data/extensions/list_extensions.dart';
 import 'package:saber/data/extensions/point_extensions.dart';
+import 'package:saber/data/tools/shape_fitting.dart';
 import 'package:sbn/has_size.dart';
 import 'package:sbn/tool_id.dart';
 
@@ -22,6 +23,9 @@ class Stroke {
 
   bool get isEmpty => points.isEmpty;
   int get length => points.length;
+
+  /// The points as they were drawn.
+  List<Offset> get drawnPoints => List.unmodifiable(points);
 
   int pageIndex;
   HasSize page;
@@ -402,9 +406,9 @@ class Stroke {
 
   /// Replaces the points in this stroke with a straight line.
   ///
-  /// If the resulting line is close to horizontal or vertical,
-  /// it will be snapped to be exactly horizontal or vertical.
-  void convertToLine() {
+  /// If [gridSize] is given, the ends are also nudged onto that grid when
+  /// they are close to it.
+  void convertToLine({double? gridSize}) {
     assert(points.length >= 2);
 
     // Use the average pressure
@@ -420,6 +424,21 @@ class Stroke {
 
     // Snap to the horizontal or vertical axis
     (firstPoint, lastPoint) = snapLine(firstPoint, lastPoint);
+
+    if (gridSize != null && gridSize > 0) {
+      final snapped = ShapeFitting.regularize([
+        firstPoint,
+        lastPoint,
+      ], gridSize: gridSize);
+      firstPoint = PointVector.fromOffset(
+        offset: snapped.first,
+        pressure: pressure,
+      );
+      lastPoint = PointVector.fromOffset(
+        offset: snapped.last,
+        pressure: pressure,
+      );
+    }
 
     points.clear();
     points.add(firstPoint);

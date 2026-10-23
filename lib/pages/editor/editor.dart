@@ -561,6 +561,7 @@ class EditorState extends State<Editor> {
     history.canRedo = false;
 
     if (currentTool is Pen) {
+      ShapePen.gridSize = coreInfo.lineHeight.toDouble();
       (currentTool as Pen).onDragStart(
         position,
         page,
@@ -1840,7 +1841,7 @@ class EditorState extends State<Editor> {
       currentStroke: currentStroke,
       currentStrokeDetectedShape:
           currentTool is ShapePen && currentStroke != null
-          ? ShapePen.detectedShape
+          ? ShapePen.fittedShape
           : null,
       currentSelection: () {
         if (currentTool is! Select) return null;

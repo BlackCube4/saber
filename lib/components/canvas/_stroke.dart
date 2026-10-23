@@ -317,7 +317,64 @@ class Stroke {
 
   RecognizedUnistroke? detectShape() {
     if (points.length < 3) return null;
-    return recognizeUnistroke(points);
+    return recognizeUnistroke(pointsForRecognition);
+  }
+
+  /// [points], with enough points for the recognizer to look at them.
+  ///
+  /// The recognizer refuses any stroke that has fewer raw points than the
+  /// [Unistroke.numPoints] it resamples to internally, so a shape drawn in
+  /// one quick motion is never recognized at all. Interpolating along the
+  /// stroke doesn't change its shape, but gets it past that check.
+  @visibleForTesting
+  List<Offset> get pointsForRecognition {
+    if (points.length >= Unistroke.numPoints) return points;
+    return resampleAlongPath(points, Unistroke.numPoints);
+  }
+
+  /// Spreads [count] points evenly along the path through [points].
+  ///
+  /// The first and last point are kept as they are.
+  static List<Offset> resampleAlongPath(List<Offset> points, int count) {
+    if (points.length < 2 || count < 2) return points;
+
+    final segmentLengths = [
+      for (var i = 0; i < points.length - 1; i++)
+        (points[i + 1] - points[i]).distance,
+    ];
+    final totalLength = segmentLengths.fold<double>(0, (sum, it) => sum + it);
+    if (totalLength <= 0) return points;
+
+    final step = totalLength / (count - 1);
+    final resampled = <Offset>[points.first];
+    var segment = 0;
+    var distanceIntoSegment = 0.0;
+    for (var i = 1; i < count - 1; i++) {
+      var remaining = step;
+      while (remaining > 0 && segment < segmentLengths.length) {
+        final left = segmentLengths[segment] - distanceIntoSegment;
+        if (left > remaining) {
+          distanceIntoSegment += remaining;
+          remaining = 0;
+        } else {
+          remaining -= left;
+          distanceIntoSegment = 0;
+          segment++;
+        }
+      }
+      if (segment >= segmentLengths.length) break;
+      resampled.add(
+        Offset.lerp(
+          points[segment],
+          points[segment + 1],
+          segmentLengths[segment] == 0
+              ? 0
+              : distanceIntoSegment / segmentLengths[segment],
+        )!,
+      );
+    }
+    resampled.add(points.last);
+    return resampled;
   }
 
   /// Uses the one_dollar_unistroke_recognizer package
@@ -329,7 +386,7 @@ class Stroke {
     if (points.length < 3) return false;
 
     final recognized = recognizeUnistroke(
-      points,
+      pointsForRecognition,
       overrideReferenceUnistrokes: default$1Unistrokes
           .where((unistroke) => unistroke.name == DefaultUnistrokeNames.line)
           .toList(),

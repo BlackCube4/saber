@@ -110,6 +110,7 @@ settings:
     backgroundPatternColor: Farbe des Hintergrundmusters
     backgroundPatternSecondaryColor: Farbe der Randlinie
     backgroundPatternOpacity: Deckkraft des Hintergrundmusters
+    backgroundPatternFillTopMargin: Oberen Rand ausfüllen
     shouldCheckForUpdates: Suche nach Updates für Saber
     shouldAlwaysAlertForUpdates: Schneller aktualisieren
     allowInsecureConnections: Unsichere Verbindung erlauben
@@ -137,6 +138,7 @@ settings:
     backgroundPatternColor: Ohne Farbe wird die Akzentfarbe verwendet
     backgroundPatternSecondaryColor: Die senkrechte Linie der Ränder-Muster
     backgroundPatternOpacity: Höhere Werte zeichnen die Linien deutlicher
+    backgroundPatternFillTopMargin: Zeichnet das Muster auch in den freien Bereich oben auf der Seite
     allowInsecureConnections: Saber erlauben, unsichere Zertifikaten zu verwenden (Nicht empfohlen)
     preferGreyscale: Optimierung für E-Ink-Displays
     autoClearWhiteboardOnExit: Löscht das Whiteboard beim Beenden der App

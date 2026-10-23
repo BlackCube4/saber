@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/components/canvas/_canvas_background_painter.dart';
@@ -10,6 +12,57 @@ void main() {
       _testPatternWithLineHeight(pattern, 50);
 
       _testRtlPattern(pattern);
+    }
+  });
+
+  group('Filling the top margin:', () {
+    const size = Size(1000, 1000);
+    const lineHeight = 50;
+
+    for (final pattern in const [
+      CanvasBackgroundPattern.lined,
+      CanvasBackgroundPattern.collegeLtr,
+      CanvasBackgroundPattern.collegeRtl,
+      CanvasBackgroundPattern.grid,
+      CanvasBackgroundPattern.dots,
+    ]) {
+      test("'$pattern' draws above the usual top of the pattern", () {
+        List<PatternElement> elements({required bool fillTopMargin}) =>
+            CanvasBackgroundPainter.getPatternElements(
+              pattern: pattern,
+              size: size,
+              lineHeight: lineHeight,
+              fillTopMargin: fillTopMargin,
+            ).toList();
+
+        // The college patterns have a vertical margin line that always
+        // spans the full page height, so only look at the horizontal
+        // lines and the dots here.
+        bool isVerticalLine(PatternElement element) =>
+            element.isLine && element.start.dx == element.end.dx;
+        double topOf(List<PatternElement> elements) => elements
+            .where((element) => !isVerticalLine(element))
+            .map((element) => min(element.start.dy, element.end.dy))
+            .reduce(min);
+
+        final normal = elements(fillTopMargin: false);
+        final filled = elements(fillTopMargin: true);
+
+        expect(
+          filled.length,
+          greaterThan(normal.length),
+          reason: 'Filling the top margin should add elements',
+        );
+        expect(
+          topOf(filled),
+          lessThan(topOf(normal)),
+          reason: 'Filled patterns should reach higher up the page',
+        );
+        for (final element in filled) {
+          expect(element.start.dy, inInclusiveRange(0, size.height));
+          expect(element.end.dy, inInclusiveRange(0, size.height));
+        }
+      });
     }
   });
 }

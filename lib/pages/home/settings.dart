@@ -388,6 +388,16 @@ class _SettingsPageState extends State<SettingsPage> {
                     ToggleButtonsOption(100, Text('100%')),
                   ],
                 ),
+                SettingsSwitch(
+                  title: t.settings.prefLabels.backgroundPatternFillTopMargin,
+                  subtitle: t
+                      .settings
+                      .prefDescriptions
+                      .backgroundPatternFillTopMargin,
+                  iconBuilder: (b) =>
+                      b ? Icons.vertical_align_top : Icons.border_top,
+                  pref: stows.backgroundPatternFillTopMargin,
+                ),
 
                 SettingsSubtitle(subtitle: t.settings.prefCategories.writing),
                 SettingsSwitch(

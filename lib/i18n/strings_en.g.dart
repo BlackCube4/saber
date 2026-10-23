@@ -679,6 +679,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Background pattern opacity'
 	String get backgroundPatternOpacity => 'Background pattern opacity';
 
+	/// en: 'Fill the top margin'
+	String get backgroundPatternFillTopMargin => 'Fill the top margin';
+
 	/// en: 'Check for Saber updates'
 	String get shouldCheckForUpdates => 'Check for Saber updates';
 
@@ -765,6 +768,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Higher values make the lines more visible'
 	String get backgroundPatternOpacity => 'Higher values make the lines more visible';
+
+	/// en: 'Draws the pattern in the empty space at the top of the page'
+	String get backgroundPatternFillTopMargin => 'Draws the pattern in the empty space at the top of the page';
 
 	/// en: '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates'
 	String get allowInsecureConnections => '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates';

@@ -161,6 +161,14 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// Whether the background pattern also fills the empty margin at the
+  /// top of the page, instead of starting two lines down.
+  final backgroundPatternFillTopMargin = PlainStow(
+    'backgroundPatternFillTopMargin',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+
   final editorToolbarAlignment = PlainStow(
     'editorToolbarAlignment',
     AxisDirection.down,

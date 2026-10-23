@@ -89,6 +89,7 @@ class CanvasBackgroundPreview extends StatelessWidget {
                               colorScheme.secondary)
                           .withSaturation(selected ? 1 : 0)
                           .withValues(alpha: selected ? 1 : 0.5),
+                  fillTopMargin: stows.backgroundPatternFillTopMargin.value,
                   preview: true,
                 ),
               ),

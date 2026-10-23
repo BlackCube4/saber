@@ -13,6 +13,7 @@ class CanvasBackgroundPainter extends CustomPainter {
     this.primaryColor = Colors.blue,
     this.secondaryColor = Colors.red,
     this.patternOpacity = 0.2,
+    this.fillTopMargin = false,
     this.preview = false,
   });
 
@@ -30,6 +31,13 @@ class CanvasBackgroundPainter extends CustomPainter {
   /// How opaque the background pattern is drawn,
   /// ignored when [preview] is true.
   final double patternOpacity;
+
+  /// Whether to also draw the pattern in the empty margin at the top of
+  /// the page, instead of starting it two lines down.
+  ///
+  /// Has no effect on the staff, tablature and Cornell patterns, whose
+  /// top area is part of the pattern itself.
+  final bool fillTopMargin;
 
   /// Whether to draw the background pattern in a preview mode (more opaque).
   final bool preview;
@@ -65,6 +73,7 @@ class CanvasBackgroundPainter extends CustomPainter {
       pattern: backgroundPattern,
       size: size,
       lineHeight: lineHeight,
+      fillTopMargin: fillTopMargin,
     )) {
       if (element.secondaryColor) {
         paint.color = secondaryColor.withValues(alpha: 1);
@@ -95,13 +104,22 @@ class CanvasBackgroundPainter extends CustomPainter {
       oldDelegate.lineHeight != lineHeight ||
       oldDelegate.primaryColor != primaryColor ||
       oldDelegate.secondaryColor != secondaryColor ||
-      oldDelegate.patternOpacity != patternOpacity;
+      oldDelegate.patternOpacity != patternOpacity ||
+      oldDelegate.fillTopMargin != fillTopMargin;
 
   static Iterable<PatternElement> getPatternElements({
     required CanvasBackgroundPattern pattern,
     required Size size,
     required int lineHeight,
+    bool fillTopMargin = false,
   }) sync* {
+    // Where the repeating part of the pattern starts. The page normally
+    // keeps two line heights free at the top; fillTopMargin fills that
+    // space with the pattern instead, without moving the existing lines.
+    final double patternTop = fillTopMargin
+        ? lineHeight.toDouble()
+        : lineHeight * 2;
+
     switch (pattern) {
       case .none:
         return;
@@ -109,7 +127,7 @@ class CanvasBackgroundPainter extends CustomPainter {
       case .collegeRtl:
       case .lined:
         // horizontal lines
-        for (double y = lineHeight * 2; y < size.height; y += lineHeight) {
+        for (double y = patternTop; y < size.height; y += lineHeight) {
           yield PatternElement(
             Offset(0, y),
             Offset(size.width, y),
@@ -134,22 +152,25 @@ class CanvasBackgroundPainter extends CustomPainter {
           );
         }
       case .grid:
-        for (double y = lineHeight * 2; y < size.height; y += lineHeight) {
+        for (double y = patternTop; y < size.height; y += lineHeight) {
           yield PatternElement(
             Offset(0, y),
             Offset(size.width, y),
             isLine: true,
           );
         }
+        // When filling the top margin, the vertical lines run all the way
+        // to the top edge, so the topmost row is a complete grid row.
+        final verticalTop = fillTopMargin ? 0.0 : patternTop;
         for (double x = 0; x < size.width; x += lineHeight) {
           yield PatternElement(
-            Offset(x, lineHeight * 2),
+            Offset(x, verticalTop),
             Offset(x, size.height),
             isLine: true,
           );
         }
       case .dots:
-        for (double y = lineHeight * 2; y <= size.height; y += lineHeight) {
+        for (double y = patternTop; y <= size.height; y += lineHeight) {
           for (double x = 0; x <= size.width; x += lineHeight) {
             yield PatternElement(Offset(x, y), Offset(x, y), isLine: false);
           }

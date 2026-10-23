@@ -64,6 +64,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
     stows.backgroundPatternColor,
     stows.backgroundPatternSecondaryColor,
     stows.backgroundPatternOpacity,
+    stows.backgroundPatternFillTopMargin,
   ];
 
   @override
@@ -159,6 +160,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
               stows.backgroundPatternSecondaryColor.value ??
               colorScheme.secondary,
           patternOpacity: stows.backgroundPatternOpacity.value / 100,
+          fillTopMargin: stows.backgroundPatternFillTopMargin.value,
         ),
         foregroundPainter: CanvasPainter(
           repaint: widget.redrawPageListenable,

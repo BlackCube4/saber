@@ -42,6 +42,8 @@ class CanvasBackgroundPainter extends CustomPainter {
     paint.color = backgroundColor.withInversion(invert);
     canvas.drawRect(canvasRect, paint);
 
+    if (backgroundPattern == CanvasBackgroundPattern.none) return;
+
     paint.strokeWidth = lineThickness.toDouble();
 
     if (backgroundPattern.requiresClipping) {
@@ -49,16 +51,25 @@ class CanvasBackgroundPainter extends CustomPainter {
       canvas.clipRect(canvasRect);
     }
 
+    // Draw the pattern opaquely into a transparency layer and fade that
+    // layer as a whole, instead of drawing each line translucently.
+    // Translucent lines blend twice wherever they cross, which makes the
+    // intersections of e.g. the grid pattern visibly darker than the lines.
     final alpha = preview ? 0.5 : patternOpacity;
+    canvas.saveLayer(
+      canvasRect,
+      Paint()..color = Color.fromRGBO(0, 0, 0, alpha),
+    );
+
     for (final element in getPatternElements(
       pattern: backgroundPattern,
       size: size,
       lineHeight: lineHeight,
     )) {
       if (element.secondaryColor) {
-        paint.color = secondaryColor.withValues(alpha: alpha);
+        paint.color = secondaryColor.withValues(alpha: 1);
       } else {
-        paint.color = primaryColor.withValues(alpha: alpha);
+        paint.color = primaryColor.withValues(alpha: 1);
       }
 
       if (element.isLine) {
@@ -67,6 +78,8 @@ class CanvasBackgroundPainter extends CustomPainter {
         canvas.drawCircle(element.start, paint.strokeWidth * 4 / 3, paint);
       }
     }
+
+    canvas.restore(); // transparency layer
 
     if (backgroundPattern.requiresClipping) {
       canvas.restore();

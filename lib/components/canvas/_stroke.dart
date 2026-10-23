@@ -319,11 +319,6 @@ class Stroke {
     return points.isEmpty ? 0 : points.map((point) => point.y).reduce(max);
   }
 
-  RecognizedUnistroke? detectShape() {
-    if (points.length < 3) return null;
-    return recognizeUnistroke(pointsForRecognition);
-  }
-
   /// [points], with enough points for the recognizer to look at them.
   ///
   /// The recognizer refuses any stroke that has fewer raw points than the

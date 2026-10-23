@@ -4,6 +4,7 @@ import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
+import 'package:saber/data/prefs.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 
 class CanvasBackgroundPreview extends StatelessWidget {
@@ -78,12 +79,16 @@ class CanvasBackgroundPreview extends StatelessWidget {
                   }(),
                   lineHeight: lineHeight,
                   lineThickness: lineThickness,
-                  primaryColor: colorScheme.primary
-                      .withSaturation(selected ? 1 : 0)
-                      .withValues(alpha: selected ? 1 : 0.5),
-                  secondaryColor: colorScheme.secondary
-                      .withSaturation(selected ? 1 : 0)
-                      .withValues(alpha: selected ? 1 : 0.5),
+                  primaryColor:
+                      (stows.backgroundPatternColor.value ??
+                              colorScheme.primary)
+                          .withSaturation(selected ? 1 : 0)
+                          .withValues(alpha: selected ? 1 : 0.5),
+                  secondaryColor:
+                      (stows.backgroundPatternSecondaryColor.value ??
+                              colorScheme.secondary)
+                          .withSaturation(selected ? 1 : 0)
+                          .withValues(alpha: selected ? 1 : 0.5),
                   preview: true,
                 ),
               ),

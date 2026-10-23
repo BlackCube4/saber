@@ -670,6 +670,15 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Typing font'
 	String get canvasTextFont => 'Typing font';
 
+	/// en: 'Background pattern color'
+	String get backgroundPatternColor => 'Background pattern color';
+
+	/// en: 'Margin line color'
+	String get backgroundPatternSecondaryColor => 'Margin line color';
+
+	/// en: 'Background pattern opacity'
+	String get backgroundPatternOpacity => 'Background pattern opacity';
+
 	/// en: 'Check for Saber updates'
 	String get shouldCheckForUpdates => 'Check for Saber updates';
 
@@ -747,6 +756,15 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Used for typed text on the page'
 	String get canvasTextFont => 'Used for typed text on the page';
+
+	/// en: 'When off, the accent color is used'
+	String get backgroundPatternColor => 'When off, the accent color is used';
+
+	/// en: 'The vertical line of the college-ruled patterns'
+	String get backgroundPatternSecondaryColor => 'The vertical line of the college-ruled patterns';
+
+	/// en: 'Higher values make the lines more visible'
+	String get backgroundPatternOpacity => 'Higher values make the lines more visible';
 
 	/// en: '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates'
 	String get allowInsecureConnections => '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates';

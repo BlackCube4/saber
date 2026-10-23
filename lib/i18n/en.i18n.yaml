@@ -107,6 +107,9 @@ settings:
     customAccentColor: Custom accent color
     hyperlegibleFont: Atkinson Hyperlegible font
     canvasTextFont: Typing font
+    backgroundPatternColor: Background pattern color
+    backgroundPatternSecondaryColor: Margin line color
+    backgroundPatternOpacity: Background pattern opacity
     shouldCheckForUpdates: Check for Saber updates
     shouldAlwaysAlertForUpdates: Faster updates
     allowInsecureConnections: Allow insecure connections
@@ -131,6 +134,9 @@ settings:
   prefDescriptions:
     hyperlegibleFont: Increases legibility for users with low vision
     canvasTextFont: Used for typed text on the page
+    backgroundPatternColor: When off, the accent color is used
+    backgroundPatternSecondaryColor: The vertical line of the college-ruled patterns
+    backgroundPatternOpacity: Higher values make the lines more visible
     allowInsecureConnections: (Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates
     preferGreyscale: For e-ink displays
     autoClearWhiteboardOnExit: Clears the whiteboard after you exit the app

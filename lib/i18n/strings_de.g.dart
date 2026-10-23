@@ -440,6 +440,9 @@ class _Translations$settings$prefLabels$de extends Translations$settings$prefLab
 	@override String get customAccentColor => 'Benutzerdefinierte Akzentfarbe';
 	@override String get hyperlegibleFont => 'Verbesserte Lesbarkeit der Schrift';
 	@override String get canvasTextFont => 'Schriftart beim Tippen';
+	@override String get backgroundPatternColor => 'Farbe des Hintergrundmusters';
+	@override String get backgroundPatternSecondaryColor => 'Farbe der Randlinie';
+	@override String get backgroundPatternOpacity => 'Deckkraft des Hintergrundmusters';
 	@override String get shouldCheckForUpdates => 'Suche nach Updates für Saber';
 	@override String get shouldAlwaysAlertForUpdates => 'Schneller aktualisieren';
 	@override String get allowInsecureConnections => 'Unsichere Verbindung erlauben';
@@ -472,6 +475,9 @@ class _Translations$settings$prefDescriptions$de extends Translations$settings$p
 	// Translations
 	@override String get hyperlegibleFont => 'Verbessert die Lesbarkeit für Menschen mit geringer Sehkraft';
 	@override String get canvasTextFont => 'Wird für getippten Text auf der Seite verwendet';
+	@override String get backgroundPatternColor => 'Ohne Farbe wird die Akzentfarbe verwendet';
+	@override String get backgroundPatternSecondaryColor => 'Die senkrechte Linie der Ränder-Muster';
+	@override String get backgroundPatternOpacity => 'Höhere Werte zeichnen die Linien deutlicher';
 	@override String get allowInsecureConnections => 'Saber erlauben, unsichere Zertifikaten zu verwenden (Nicht empfohlen)';
 	@override String get preferGreyscale => 'Optimierung für E-Ink-Displays';
 	@override String get autoClearWhiteboardOnExit => 'Löscht das Whiteboard beim Beenden der App';

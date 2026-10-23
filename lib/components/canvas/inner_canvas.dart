@@ -59,7 +59,12 @@ class InnerCanvas extends StatefulWidget {
 class _InnerCanvasState extends State<InnerCanvas> {
   /// Prefs that affect how this canvas is painted,
   /// so changing them in the settings takes effect immediately.
-  late final List<Listenable> _appearanceStows = [stows.canvasTextFont];
+  late final List<Listenable> _appearanceStows = [
+    stows.canvasTextFont,
+    stows.backgroundPatternColor,
+    stows.backgroundPatternSecondaryColor,
+    stows.backgroundPatternOpacity,
+  ];
 
   @override
   void initState() {
@@ -148,8 +153,12 @@ class _InnerCanvasState extends State<InnerCanvas> {
           }(),
           lineHeight: widget.coreInfo.lineHeight,
           lineThickness: widget.coreInfo.lineThickness,
-          primaryColor: colorScheme.primary,
-          secondaryColor: colorScheme.secondary,
+          primaryColor:
+              stows.backgroundPatternColor.value ?? colorScheme.primary,
+          secondaryColor:
+              stows.backgroundPatternSecondaryColor.value ??
+              colorScheme.secondary,
+          patternOpacity: stows.backgroundPatternOpacity.value / 100,
         ),
         foregroundPainter: CanvasPainter(
           repaint: widget.redrawPageListenable,

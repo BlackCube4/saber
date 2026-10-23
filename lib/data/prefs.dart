@@ -134,6 +134,33 @@ class Stows {
     volatile: !_isOnMainIsolate,
   );
 
+  /// The color of the background pattern's main lines/dots.
+  /// If null, the app's accent color is used.
+  final backgroundPatternColor = PlainStow<Color?>(
+    'backgroundPatternColor',
+    null,
+    codec: const ColorCodec(),
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// The color of the background pattern's secondary lines,
+  /// e.g. the margin line of the college-ruled patterns.
+  /// If null, the app's secondary color is used.
+  final backgroundPatternSecondaryColor = PlainStow<Color?>(
+    'backgroundPatternSecondaryColor',
+    null,
+    codec: const ColorCodec(),
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// How opaque the background pattern is drawn, in percent.
+  static const defaultBackgroundPatternOpacity = 20;
+  final backgroundPatternOpacity = PlainStow(
+    'backgroundPatternOpacity',
+    defaultBackgroundPatternOpacity,
+    volatile: !_isOnMainIsolate,
+  );
+
   final editorToolbarAlignment = PlainStow(
     'editorToolbarAlignment',
     AxisDirection.down,

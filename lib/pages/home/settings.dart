@@ -361,6 +361,33 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                   ],
                 ),
+                SettingsColor(
+                  title: t.settings.prefLabels.backgroundPatternColor,
+                  subtitle: t.settings.prefDescriptions.backgroundPatternColor,
+                  icon: Icons.grid_4x4,
+                  pref: stows.backgroundPatternColor,
+                ),
+                SettingsColor(
+                  title: t.settings.prefLabels.backgroundPatternSecondaryColor,
+                  subtitle:
+                      t.settings.prefDescriptions.backgroundPatternSecondaryColor,
+                  icon: Icons.vertical_split,
+                  pref: stows.backgroundPatternSecondaryColor,
+                ),
+                SettingsSelection(
+                  title: t.settings.prefLabels.backgroundPatternOpacity,
+                  subtitle: t.settings.prefDescriptions.backgroundPatternOpacity,
+                  icon: Icons.opacity,
+                  pref: stows.backgroundPatternOpacity,
+                  optionsWidth: 52,
+                  options: const [
+                    ToggleButtonsOption(10, Text('10%')),
+                    ToggleButtonsOption(20, Text('20%')),
+                    ToggleButtonsOption(35, Text('35%')),
+                    ToggleButtonsOption(50, Text('50%')),
+                    ToggleButtonsOption(100, Text('100%')),
+                  ],
+                ),
 
                 SettingsSubtitle(subtitle: t.settings.prefCategories.writing),
                 SettingsSwitch(

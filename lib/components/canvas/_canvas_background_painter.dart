@@ -12,6 +12,7 @@ class CanvasBackgroundPainter extends CustomPainter {
     required this.lineThickness,
     this.primaryColor = Colors.blue,
     this.secondaryColor = Colors.red,
+    this.patternOpacity = 0.2,
     this.preview = false,
   });
 
@@ -25,6 +26,10 @@ class CanvasBackgroundPainter extends CustomPainter {
   final int lineHeight;
   final int lineThickness;
   final Color primaryColor, secondaryColor;
+
+  /// How opaque the background pattern is drawn,
+  /// ignored when [preview] is true.
+  final double patternOpacity;
 
   /// Whether to draw the background pattern in a preview mode (more opaque).
   final bool preview;
@@ -44,15 +49,16 @@ class CanvasBackgroundPainter extends CustomPainter {
       canvas.clipRect(canvasRect);
     }
 
+    final alpha = preview ? 0.5 : patternOpacity;
     for (final element in getPatternElements(
       pattern: backgroundPattern,
       size: size,
       lineHeight: lineHeight,
     )) {
       if (element.secondaryColor) {
-        paint.color = secondaryColor.withValues(alpha: preview ? 0.5 : 0.2);
+        paint.color = secondaryColor.withValues(alpha: alpha);
       } else {
-        paint.color = primaryColor.withValues(alpha: preview ? 0.5 : 0.2);
+        paint.color = primaryColor.withValues(alpha: alpha);
       }
 
       if (element.isLine) {
@@ -75,7 +81,8 @@ class CanvasBackgroundPainter extends CustomPainter {
       oldDelegate.backgroundPattern != backgroundPattern ||
       oldDelegate.lineHeight != lineHeight ||
       oldDelegate.primaryColor != primaryColor ||
-      oldDelegate.secondaryColor != secondaryColor;
+      oldDelegate.secondaryColor != secondaryColor ||
+      oldDelegate.patternOpacity != patternOpacity;
 
   static Iterable<PatternElement> getPatternElements({
     required CanvasBackgroundPattern pattern,

@@ -297,22 +297,36 @@ class _ToolbarState extends State<Toolbar> {
             maintainState: false,
             collapsed: !widget.textEditing || quill == null,
             child: quill != null
-                ? QuillSimpleToolbar(
-                    controller: quill.controller,
-                    config: QuillSimpleToolbarConfig(
-                      axis: isToolbarVertical ? Axis.vertical : Axis.horizontal,
-                      buttonOptions: QuillSimpleToolbarButtonOptions(
-                        base: QuillToolbarBaseButtonOptions(
-                          iconTheme: iconTheme,
+                // Without this, tapping a formatting button counts as a tap
+                // outside the text field: it loses focus, the cursor
+                // disappears and what the user types next goes nowhere.
+                ? TextFieldTapRegion(
+                    child: ExcludeFocus(
+                      child: QuillSimpleToolbar(
+                        controller: quill.controller,
+                        config: QuillSimpleToolbarConfig(
+                          axis: isToolbarVertical
+                              ? Axis.vertical
+                              : Axis.horizontal,
+                          buttonOptions: QuillSimpleToolbarButtonOptions(
+                            base: QuillToolbarBaseButtonOptions(
+                              iconTheme: iconTheme,
+                            ),
+                          ),
+                          // The dropdown is as wide as its longest translated
+                          // label and overlaps the buttons next to it, so use
+                          // the button variant instead.
+                          headerStyleType: HeaderStyleType.buttons,
+                          // scrollable on Android and iOS
+                          multiRowsDisplay:
+                              !Platform.isAndroid && !Platform.isIOS,
+                          showUndo: false,
+                          showRedo: false,
+                          showFontSize: false,
+                          showFontFamily: false,
+                          showClearFormat: false,
                         ),
                       ),
-                      // scrollable on Android and iOS
-                      multiRowsDisplay: !Platform.isAndroid && !Platform.isIOS,
-                      showUndo: false,
-                      showRedo: false,
-                      showFontSize: false,
-                      showFontFamily: false,
-                      showClearFormat: false,
                     ),
                   )
                 : const SizedBox.shrink(),

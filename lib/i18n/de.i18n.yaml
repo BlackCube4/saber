@@ -106,6 +106,7 @@ settings:
     layoutSize: Größe des Layouts
     customAccentColor: Benutzerdefinierte Akzentfarbe
     hyperlegibleFont: Verbesserte Lesbarkeit der Schrift
+    canvasTextFont: Schriftart beim Tippen
     shouldCheckForUpdates: Suche nach Updates für Saber
     shouldAlwaysAlertForUpdates: Schneller aktualisieren
     allowInsecureConnections: Unsichere Verbindung erlauben
@@ -129,6 +130,7 @@ settings:
     sentry: Fehlerberichterstattung
   prefDescriptions:
     hyperlegibleFont: Verbessert die Lesbarkeit für Menschen mit geringer Sehkraft
+    canvasTextFont: Wird für getippten Text auf der Seite verwendet
     allowInsecureConnections: Saber erlauben, unsichere Zertifikaten zu verwenden (Nicht empfohlen)
     preferGreyscale: Optimierung für E-Ink-Displays
     autoClearWhiteboardOnExit: Löscht das Whiteboard beim Beenden der App

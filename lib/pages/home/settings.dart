@@ -31,6 +31,7 @@ import 'package:saber/data/routes.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
+import 'package:sbn/canvas_text_font.dart';
 import 'package:stow/stow.dart';
 
 class const SettingsPage({super.key}) extends StatefulWidget {
@@ -340,6 +341,25 @@ class _SettingsPageState extends State<SettingsPage> {
                         : Icons.font_download_off;
                   },
                   pref: stows.hyperlegibleFont,
+                ),
+                SettingsDropdown<CanvasTextFont>(
+                  title: t.settings.prefLabels.canvasTextFont,
+                  subtitle: t.settings.prefDescriptions.canvasTextFont,
+                  icon: Icons.text_fields,
+                  pref: stows.canvasTextFont,
+                  options: [
+                    for (final font in CanvasTextFont.values)
+                      ToggleButtonsOption(
+                        font,
+                        Text(
+                          font.label,
+                          style: TextStyle(
+                            fontFamily: font.fontFamily,
+                            fontFamilyFallback: font.fontFamilyFallback,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
 
                 SettingsSubtitle(subtitle: t.settings.prefCategories.writing),

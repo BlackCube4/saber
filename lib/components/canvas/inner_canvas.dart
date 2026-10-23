@@ -57,6 +57,30 @@ class InnerCanvas extends StatefulWidget {
 }
 
 class _InnerCanvasState extends State<InnerCanvas> {
+  /// Prefs that affect how this canvas is painted,
+  /// so changing them in the settings takes effect immediately.
+  late final List<Listenable> _appearanceStows = [stows.canvasTextFont];
+
+  @override
+  void initState() {
+    for (final stow in _appearanceStows) {
+      stow.addListener(_onAppearanceChanged);
+    }
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    for (final stow in _appearanceStows) {
+      stow.removeListener(_onAppearanceChanged);
+    }
+    super.dispose();
+  }
+
+  void _onAppearanceChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -81,6 +105,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
                 invert: invert,
                 secondary: colorScheme.secondary,
                 lineHeight: widget.coreInfo.lineHeight,
+                font: stows.canvasTextFont.value,
               ),
               scrollable: false,
               autoFocus: false,

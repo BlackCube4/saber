@@ -1,0 +1,36 @@
+import 'package:sbn/font_fallbacks.dart';
+
+/// The font used for typed text on the canvas.
+///
+/// Note that code blocks always use a monospace font,
+/// regardless of this setting.
+enum CanvasTextFont {
+  /// Saber's original default: a handwriting-style font.
+  neucha('Neucha', 'Neucha', saberHandwritingFontFallbacks),
+
+  /// A second handwriting-style font, slightly more upright.
+  dekko('Dekko', 'Dekko', saberHandwritingFontFallbacks),
+
+  /// A sans-serif font designed for maximum legibility.
+  atkinson(
+    'Atkinson Hyperlegible',
+    'AtkinsonHyperlegibleNext',
+    saberSansSerifFontFallbacks,
+  ),
+
+  /// A monospace font.
+  firaMono('Fira Mono', 'FiraMono', saberMonoFontFallbacks),
+
+  /// Whatever sans-serif font the platform provides.
+  system('System', null, saberSansSerifFontFallbacks);
+
+  new(this.label, this.fontFamily, this.fontFamilyFallback);
+
+  /// The name shown in the settings UI.
+  final String label;
+
+  /// The font family to use, or null to let the platform decide.
+  final String? fontFamily;
+
+  final List<String> fontFamilyFallback;
+}

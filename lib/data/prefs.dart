@@ -15,6 +15,7 @@ import 'package:saber/data/sentry/sentry_consent.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:sbn/canvas_background_pattern.dart';
+import 'package:sbn/canvas_text_font.dart';
 import 'package:sbn/tool_id.dart';
 import 'package:stow/stow.dart';
 import 'package:stow_codecs/stow_codecs.dart';
@@ -122,6 +123,14 @@ class Stows {
   final hyperlegibleFont = PlainStow(
     'hyperlegibleFont',
     false,
+    volatile: !_isOnMainIsolate,
+  );
+
+  /// The font used for typed text on the canvas.
+  final canvasTextFont = PlainStow(
+    'canvasTextFont',
+    CanvasTextFont.neucha,
+    codec: const EnumCodec(CanvasTextFont.values),
     volatile: !_isOnMainIsolate,
   );
 

@@ -667,6 +667,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Atkinson Hyperlegible font'
 	String get hyperlegibleFont => 'Atkinson Hyperlegible font';
 
+	/// en: 'Typing font'
+	String get canvasTextFont => 'Typing font';
+
 	/// en: 'Check for Saber updates'
 	String get shouldCheckForUpdates => 'Check for Saber updates';
 
@@ -741,6 +744,9 @@ class Translations$settings$prefDescriptions$en {
 
 	/// en: 'Increases legibility for users with low vision'
 	String get hyperlegibleFont => 'Increases legibility for users with low vision';
+
+	/// en: 'Used for typed text on the page'
+	String get canvasTextFont => 'Used for typed text on the page';
 
 	/// en: '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates'
 	String get allowInsecureConnections => '(Not recommended) Allow Saber to connect to servers with self-signed/untrusted certificates';

@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:sbn/canvas_text_font.dart';
 import 'package:sbn/font_fallbacks.dart';
 
-typedef _ArgRecord = ({bool invert, Color secondary, int lineHeight});
+typedef _ArgRecord = ({
+  bool invert,
+  Color secondary,
+  int lineHeight,
+  CanvasTextFont font,
+});
 
 abstract class SaberQuillStyles {
   static DefaultStyles get({
     required bool invert,
     required Color secondary,
     required int lineHeight,
+    required CanvasTextFont font,
   }) {
     final _ArgRecord args = (
       invert: invert,
       secondary: secondary,
       lineHeight: lineHeight,
+      font: font,
     );
     if (_lastArgs == args) {
       return _cachedStyles;
@@ -24,6 +32,7 @@ abstract class SaberQuillStyles {
       invert: invert,
       secondary: secondary,
       lineHeight: lineHeight,
+      font: font,
     );
   }
 
@@ -35,11 +44,12 @@ abstract class SaberQuillStyles {
     required bool invert,
     required Color secondary,
     required int lineHeight,
+    required CanvasTextFont font,
   }) {
     final baseStyle = TextStyle(
       inherit: false,
-      fontFamily: 'Neucha',
-      fontFamilyFallback: saberHandwritingFontFallbacks,
+      fontFamily: font.fontFamily,
+      fontFamilyFallback: font.fontFamilyFallback,
       color: invert ? Colors.white : Colors.black,
       fontSize: lineHeight * 1,
       height: 1 / 1,

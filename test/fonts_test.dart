@@ -7,6 +7,7 @@ const _appFonts = [
   'Dekko',
   'FiraMono',
   'Inter',
+  'JetBrainsMono',
   'Neucha',
 ];
 

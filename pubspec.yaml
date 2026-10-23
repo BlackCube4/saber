@@ -264,6 +264,9 @@ flutter:
           weight: 500
         - asset: assets/google_fonts/Fira_Mono/FiraMono-Bold.ttf
           weight: 700
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/google_fonts/JetBrains_Mono/JetBrainsMono.ttf
     - family: Neucha
       fonts:
         - asset: assets/google_fonts/Neucha/Neucha-Regular.ttf

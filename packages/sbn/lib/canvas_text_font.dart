@@ -22,7 +22,13 @@ enum CanvasTextFont {
   firaMono('Fira Mono', 'FiraMono', saberMonoFontFallbacks),
 
   /// Whatever sans-serif font the platform provides.
-  system('System', null, saberSansSerifFontFallbacks);
+  system('System', null, saberSansSerifFontFallbacks),
+
+  /// A monospace font designed for reading code, with a tall x-height.
+  ///
+  /// Appended at the end because [CanvasTextFont] values are persisted
+  /// by their index, so inserting a value would change saved settings.
+  jetBrainsMono('JetBrains Mono', 'JetBrainsMono', saberMonoFontFallbacks);
 
   new(this.label, this.fontFamily, this.fontFamilyFallback);
 

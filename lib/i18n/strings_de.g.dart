@@ -793,6 +793,7 @@ class _Translations$editor$menu$de extends Translations$editor$menu$en {
 	@override String get clearAllPages => 'Alle Seiten löschen';
 	@override String get insertPage => 'Neue Seite unten anfügen';
 	@override String get duplicatePage => 'Seite duplizieren';
+	@override String get rotatePage => 'Seite drehen';
 	@override String get deletePage => 'Seite löschen';
 	@override String get lineHeight => 'Zeilenhöhe';
 	@override String get lineHeightDescription => 'Bestimmt ebenfalls die Textgröße der getippten Notizen';

@@ -391,6 +391,10 @@ class EditorState extends State<Editor> {
             page.updatePageIndex(i);
           }
 
+        case .rotatePage:
+          // turning the page again puts it back
+          coreInfo.pages[item.pageIndex].rotate();
+
         case .insertPage:
           // remove the page at the given index
           coreInfo.pages.removeAt(item.pageIndex);
@@ -454,6 +458,8 @@ class EditorState extends State<Editor> {
         undo(item.copyWith(type: .erase));
       case .erase:
         undo(item.copyWith(type: .draw));
+      case .rotatePage:
+        undo(item);
       case .deletePage:
         undo(item.copyWith(type: .insertPage));
       case .insertPage:
@@ -1953,6 +1959,19 @@ class EditorState extends State<Editor> {
         autosaveAfterDelay();
       }),
       insertPageAfter: insertPageAfter,
+      rotatePage: (int pageIndex) => setState(() {
+        if (coreInfo.readOnly) return;
+        coreInfo.pages[pageIndex].rotate();
+        history.recordChange(
+          EditorHistoryItem(
+            type: .rotatePage,
+            pageIndex: pageIndex,
+            strokes: const [],
+            images: const [],
+          ),
+        );
+        autosaveAfterDelay();
+      }),
       duplicatePage: (int pageIndex) => setState(() {
         if (coreInfo.readOnly) return;
         final page = coreInfo.pages[pageIndex];

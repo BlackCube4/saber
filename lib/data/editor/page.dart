@@ -22,7 +22,18 @@ class EditorPage extends ChangeNotifier implements HasSize {
   static const defaultSize = Size(defaultWidth, defaultHeight);
 
   @override
-  final Size size;
+  Size size;
+
+  /// Swaps the page between portrait and landscape.
+  ///
+  /// Only the page itself is turned: strokes, images and text keep the
+  /// coordinates they were drawn at, so content that was near the bottom
+  /// of a portrait page ends up outside a landscape one until it is
+  /// moved. Turning the page again puts everything back.
+  void rotate() {
+    size = Size(size.height, size.width);
+    notifyListeners();
+  }
 
   late final CanvasKey innerCanvasKey = CanvasKey();
   RenderBox? _renderBox;

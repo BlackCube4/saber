@@ -14,6 +14,7 @@ class EditorPageManager extends StatefulWidget {
     required this.currentPageIndex,
     required this.redrawAndSave,
     required this.insertPageAfter,
+    required this.rotatePage,
     required this.duplicatePage,
     required this.clearPage,
     required this.deletePage,
@@ -25,6 +26,7 @@ class EditorPageManager extends StatefulWidget {
   final VoidCallback redrawAndSave;
 
   final void Function(int) insertPageAfter;
+  final void Function(int) rotatePage;
   final void Function(int) duplicatePage;
   final void Function(int) clearPage;
   final void Function(int) deletePage;
@@ -107,6 +109,17 @@ class _EditorPageManagerState extends State<EditorPageManager> {
                         onPressed: () => setState(() {
                           widget.insertPageAfter(pageIndex);
                           scrollToPage(pageIndex + 1);
+                        }),
+                      ),
+                      IconButton(
+                        tooltip: t.editor.menu.rotatePage,
+                        icon: const AdaptiveIcon(
+                          icon: Icons.rotate_90_degrees_cw,
+                          cupertinoIcon: CupertinoIcons.rotate_right,
+                        ),
+                        onPressed: () => setState(() {
+                          widget.rotatePage(pageIndex);
+                          scrollToPage(pageIndex);
                         }),
                       ),
                       IconButton(

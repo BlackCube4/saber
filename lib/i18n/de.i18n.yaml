@@ -343,6 +343,7 @@ editor:
     clearAllPages: Alle Seiten löschen
     insertPage: Neue Seite unten anfügen
     duplicatePage: Seite duplizieren
+    rotatePage: Seite drehen
     deletePage: Seite löschen
     lineHeight: Zeilenhöhe
     lineHeightDescription: Bestimmt ebenfalls die Textgröße der getippten Notizen

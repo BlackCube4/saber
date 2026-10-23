@@ -1313,6 +1313,9 @@ class Translations$editor$menu$en {
 	/// en: 'Duplicate page'
 	String get duplicatePage => 'Duplicate page';
 
+	/// en: 'Turn page'
+	String get rotatePage => 'Turn page';
+
 	/// en: 'Delete page'
 	String get deletePage => 'Delete page';
 

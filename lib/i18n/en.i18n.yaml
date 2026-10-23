@@ -343,6 +343,7 @@ editor:
     clearAllPages: Clear all pages
     insertPage: Insert page below
     duplicatePage: Duplicate page
+    rotatePage: Turn page
     deletePage: Delete page
     lineHeight: Line height
     lineHeightDescription: Also controls the text size for typed notes

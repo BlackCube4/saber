@@ -181,10 +181,11 @@ class _InnerCanvasState extends State<InnerCanvas> {
           lineHeight: widget.coreInfo.lineHeight,
           lineThickness: widget.coreInfo.lineThickness,
           primaryColor:
-              stows.backgroundPatternColor.value ?? colorScheme.primary,
+              stows.backgroundPatternColor.value ??
+              CanvasBackgroundPainter.defaultPrimaryColor,
           secondaryColor:
               stows.backgroundPatternSecondaryColor.value ??
-              colorScheme.secondary,
+              CanvasBackgroundPainter.defaultSecondaryColor,
           patternOpacity: stows.backgroundPatternOpacity.value / 100,
           fillTopMargin: stows.backgroundPatternFillTopMargin.value,
         ),

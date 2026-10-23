@@ -81,12 +81,12 @@ class CanvasBackgroundPreview extends StatelessWidget {
                   lineThickness: lineThickness,
                   primaryColor:
                       (stows.backgroundPatternColor.value ??
-                              colorScheme.primary)
+                              CanvasBackgroundPainter.defaultPrimaryColor)
                           .withSaturation(selected ? 1 : 0)
                           .withValues(alpha: selected ? 1 : 0.5),
                   secondaryColor:
                       (stows.backgroundPatternSecondaryColor.value ??
-                              colorScheme.secondary)
+                              CanvasBackgroundPainter.defaultSecondaryColor)
                           .withSaturation(selected ? 1 : 0)
                           .withValues(alpha: selected ? 1 : 0.5),
                   fillTopMargin: stows.backgroundPatternFillTopMargin.value,

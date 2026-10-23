@@ -10,8 +10,8 @@ class CanvasBackgroundPainter extends CustomPainter {
     this.backgroundPattern = .none,
     required this.lineHeight,
     required this.lineThickness,
-    this.primaryColor = Colors.blue,
-    this.secondaryColor = Colors.red,
+    this.primaryColor = defaultPrimaryColor,
+    this.secondaryColor = defaultSecondaryColor,
     this.patternOpacity = 0.2,
     this.fillTopMargin = false,
     this.preview = false,
@@ -27,6 +27,17 @@ class CanvasBackgroundPainter extends CustomPainter {
   final int lineHeight;
   final int lineThickness;
   final Color primaryColor, secondaryColor;
+
+  /// The colors the background pattern is drawn in when the user hasn't
+  /// picked their own.
+  ///
+  /// These are deliberately fixed rather than taken from the theme: the
+  /// page thumbnails and PDF exports are rendered with a theme of their
+  /// own so that they look the same on every device, so a pattern that
+  /// followed the theme would come out a different color there than in
+  /// the editor.
+  static const defaultPrimaryColor = Colors.blue;
+  static const defaultSecondaryColor = Colors.red;
 
   /// How opaque the background pattern is drawn,
   /// ignored when [preview] is true.

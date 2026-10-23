@@ -331,6 +331,12 @@ class _ToolbarState extends State<Toolbar> {
                           showFontSize: false,
                           showFontFamily: false,
                           showClearFormat: false,
+                          // Leftovers from Quill's markdown heritage that
+                          // have no place in handwritten notes.
+                          showInlineCode: false,
+                          showCodeBlock: false,
+                          showSubscript: false,
+                          showSuperscript: false,
                         ),
                       ),
                     ),

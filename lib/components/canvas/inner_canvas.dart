@@ -52,6 +52,34 @@ class InnerCanvas extends StatefulWidget {
 
   static const defaultBackgroundColor = Color(0xFFFCFCFC);
 
+  /// How far typed text is inset from the edges of the page, so that it
+  /// lines up with the background pattern instead of running into it.
+  ///
+  /// The grid's vertical lines and the dots are one [lineHeight] apart, so
+  /// insetting by a full line height leaves exactly one cell free. The
+  /// college patterns draw their margin line at twice the line height, so
+  /// text starts just past it, on the side the pattern leaves free.
+  @visibleForTesting
+  static EdgeInsets quillPadding(
+    CanvasBackgroundPattern pattern,
+    int lineHeight,
+  ) {
+    const defaultInset = 0.5;
+    const pastMarginLine = 2.25;
+    final (double left, double right) = switch (pattern) {
+      .grid || .dots => (1, defaultInset),
+      .collegeLtr => (pastMarginLine, defaultInset),
+      .collegeRtl => (defaultInset, pastMarginLine),
+      _ => (defaultInset, defaultInset),
+    };
+    return EdgeInsets.only(
+      top: lineHeight * 1.2,
+      left: lineHeight * left,
+      right: lineHeight * right,
+      bottom: lineHeight * 0.5,
+    );
+  }
+
   @override
   State<InnerCanvas> createState() => _InnerCanvasState();
 }
@@ -121,11 +149,9 @@ class _InnerCanvasState extends State<InnerCanvas> {
                   : null,
               showCursor: true,
               keyboardAppearance: invert ? .dark : .light,
-              padding: .only(
-                top: widget.coreInfo.lineHeight * 1.2,
-                left: widget.coreInfo.lineHeight * 0.5,
-                right: widget.coreInfo.lineHeight * 0.5,
-                bottom: widget.coreInfo.lineHeight * 0.5,
+              padding: InnerCanvas.quillPadding(
+                widget.coreInfo.backgroundPattern,
+                widget.coreInfo.lineHeight,
               ),
               showCodeBlockLineNumbers: false,
             ),

@@ -1280,6 +1280,12 @@ class Translations$editor$selectionBar$en {
 
 	// Translations
 
+	/// en: 'Cut'
+	String get cut => 'Cut';
+
+	/// en: 'Paste'
+	String get paste => 'Paste';
+
 	/// en: 'Delete'
 	String get delete => 'Delete';
 

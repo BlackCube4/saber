@@ -30,6 +30,7 @@ import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
+import 'package:saber/data/editor/editor_clipboard.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
@@ -1246,7 +1247,50 @@ class EditorState extends State<Editor> {
     return true;
   }
 
+  /// Pastes what was last cut or copied inside Saber onto the page the
+  /// user is looking at.
+  ///
+  /// Pasting onto a different page than the one it was cut from is how
+  /// elements are moved between pages.
+  void pasteClipboard() {
+    if (EditorClipboard.isEmpty) return;
+
+    setState(() {
+      final pageIndex = currentPageIndex;
+      createPage(pageIndex);
+      final page = coreInfo.pages[pageIndex];
+
+      final pasted = EditorClipboard.read(
+        pageIndex: pageIndex,
+        page: page,
+        nextImageId: () => coreInfo.nextImageId++,
+      );
+
+      for (final stroke in pasted.strokes) {
+        page.insertStroke(stroke);
+      }
+      page.images.addAll(pasted.images);
+
+      history.recordChange(
+        EditorHistoryItem(
+          type: .draw,
+          pageIndex: pageIndex,
+          strokes: pasted.strokes,
+          images: pasted.images,
+        ),
+      );
+      autosaveAfterDelay();
+    });
+  }
+
   Future paste() async {
+    // Anything cut or copied inside Saber takes precedence, so that
+    // cutting and pasting with the keyboard does what you'd expect.
+    if (!EditorClipboard.isEmpty) {
+      pasteClipboard();
+      return;
+    }
+
     /// Maps image formats to their file extension.
     const Map<SimpleFileFormat, String> formats = {
       Formats.jpeg: '.jpeg',
@@ -1482,6 +1526,38 @@ class EditorState extends State<Editor> {
               autosaveAfterDelay();
             });
           },
+          cutSelection: () {
+            final select = currentTool as Select;
+            if (!select.doneSelecting) return;
+
+            setState(() {
+              final page = coreInfo.pages[select.selectResult.pageIndex];
+              final strokes = select.selectResult.strokes;
+              final images = select.selectResult.images;
+
+              EditorClipboard.write(strokes: strokes, images: images);
+
+              for (final stroke in strokes) {
+                page.strokes.remove(stroke);
+              }
+              for (final image in images) {
+                page.images.remove(image);
+              }
+
+              select.unselect();
+
+              history.recordChange(
+                EditorHistoryItem(
+                  type: .erase,
+                  pageIndex: select.selectResult.pageIndex,
+                  strokes: strokes,
+                  images: images,
+                ),
+              );
+              autosaveAfterDelay();
+            });
+          },
+          pasteClipboard: pasteClipboard,
           deleteSelection: () {
             final select = currentTool as Select;
             if (!select.doneSelecting) {

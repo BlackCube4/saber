@@ -47,6 +47,8 @@ class Toolbar extends StatefulWidget {
     required this.pickPhoto,
     required this.paste,
     required this.duplicateSelection,
+    required this.cutSelection,
+    required this.pasteClipboard,
     required this.deleteSelection,
     required this.exportAsSba,
     required this.exportAsPdf,
@@ -75,6 +77,8 @@ class Toolbar extends StatefulWidget {
   final VoidCallback paste;
 
   final VoidCallback duplicateSelection;
+  final VoidCallback cutSelection;
+  final VoidCallback pasteClipboard;
   final VoidCallback deleteSelection;
 
   final Future Function(BuildContext)? exportAsSba;
@@ -245,6 +249,8 @@ class _ToolbarState extends State<Toolbar> {
               ),
               .select => SelectionBar(
                 duplicateSelection: widget.duplicateSelection,
+                cutSelection: widget.cutSelection,
+                pasteClipboard: widget.pasteClipboard,
                 deleteSelection: widget.deleteSelection,
               ),
             },

@@ -776,6 +776,8 @@ class _Translations$editor$selectionBar$de extends Translations$editor$selection
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get cut => 'Ausschneiden';
+	@override String get paste => 'Einfügen';
 	@override String get delete => 'Entfernen';
 	@override String get duplicate => 'Duplizieren';
 }

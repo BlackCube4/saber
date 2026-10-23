@@ -334,6 +334,8 @@ editor:
     removeAsBackground: Hintergrund entfernen
     delete: Entfernen
   selectionBar:
+    cut: Ausschneiden
+    paste: Einfügen
     delete: Entfernen
     duplicate: Duplizieren
   menu:

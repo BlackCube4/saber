@@ -86,10 +86,14 @@ class CanvasBackgroundPainter extends CustomPainter {
       lineHeight: lineHeight,
       fillTopMargin: fillTopMargin,
     )) {
+      // Inverted like every other color on the page. Without this, a
+      // pattern color picked to show up in dark mode is painted as-is
+      // onto the light page that thumbnails and PDF exports are drawn
+      // on, where it can end up invisible.
       if (element.secondaryColor) {
-        paint.color = secondaryColor.withValues(alpha: 1);
+        paint.color = secondaryColor.withValues(alpha: 1).withInversion(invert);
       } else {
-        paint.color = primaryColor.withValues(alpha: 1);
+        paint.color = primaryColor.withValues(alpha: 1).withInversion(invert);
       }
 
       if (element.isLine) {

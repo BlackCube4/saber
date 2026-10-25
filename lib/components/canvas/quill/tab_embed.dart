@@ -97,8 +97,18 @@ class TabEmbedBuilder extends EmbedBuilder {
       cell: cell,
       measure: (leaf) => _widthOf(leaf, embedContext.textStyle),
     );
-    return SizedBox(width: TabStops.widthAt(x, cell), height: cell);
+    return gap(TabStops.widthAt(x, cell));
   }
+
+  /// The gap itself, [width] across.
+  ///
+  /// It has no height on purpose. A tab stop is room in a line, not a
+  /// thing standing in one: given a height of its own it counted as
+  /// something to make room for, which made the line three pixels
+  /// taller and dropped the writing in it by the same amount —
+  /// measured, on every line with a tab in it.
+  @visibleForTesting
+  Widget gap(double width) => SizedBox(width: width);
 
   /// The width [leaf] takes once laid out, in the style it carries.
   static double _widthOf(Leaf leaf, TextStyle base) {

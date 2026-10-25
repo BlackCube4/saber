@@ -48,13 +48,37 @@ class CanvasPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final canvasRect = Offset.zero & size;
 
-    _drawHighlighterStrokes(canvas, canvasRect);
-    _drawNonHighlighterStrokes(canvas);
-    for (final stroke in laserStrokes) _drawLaserStroke(canvas, stroke);
-    _drawCurrentStroke(canvas);
-    _drawDetectedShape(canvas);
-    _drawSelection(canvas);
-    _drawPageIndicator(canvas, size);
+    /// Keeps [draw] on the page.
+    ///
+    /// A stroke is only assigned to a page when it starts, so drawing on
+    /// past the edge keeps adding to it. Cutting the ink off at the page
+    /// keeps the paper looking like paper; the stroke itself is left
+    /// whole, so it reappears if the page is ever made larger.
+    ///
+    /// Each group clips for itself rather than sharing one clip around
+    /// all of them, because the highlighters' blended layer does not
+    /// hand the clip back afterwards on the Impeller backend, and
+    /// everything drawn after it then ran off the page.
+    void clipped(void Function() draw) {
+      canvas.save();
+      canvas.clipRect(canvasRect);
+      draw();
+      canvas.restore();
+    }
+
+    clipped(() => _drawHighlighterStrokes(canvas, canvasRect));
+
+    clipped(() {
+      _drawNonHighlighterStrokes(canvas);
+      for (final stroke in laserStrokes) _drawLaserStroke(canvas, stroke);
+      _drawCurrentStroke(canvas);
+      _drawDetectedShape(canvas);
+    });
+
+    clipped(() {
+      _drawSelection(canvas);
+      _drawPageIndicator(canvas, size);
+    });
   }
 
   @override

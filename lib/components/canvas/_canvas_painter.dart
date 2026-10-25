@@ -66,14 +66,17 @@ class CanvasPainter extends CustomPainter {
       canvas.restore();
     }
 
-    clipped(() => _drawHighlighterStrokes(canvas, canvasRect));
-
     clipped(() {
       _drawNonHighlighterStrokes(canvas);
       for (final stroke in laserStrokes) _drawLaserStroke(canvas, stroke);
       _drawCurrentStroke(canvas);
       _drawDetectedShape(canvas);
     });
+
+    // Highlighters go on top as one group, the way a real highlighter
+    // lies over ink rather than under it. Grouped by color so that
+    // strokes of one color don't darken each other where they overlap.
+    clipped(() => _drawHighlighterStrokes(canvas, canvasRect));
 
     clipped(() {
       _drawSelection(canvas);
@@ -100,22 +103,43 @@ class CanvasPainter extends CustomPainter {
         currentScale != oldDelegate.currentScale;
   }
 
+  /// Draws every highlighter stroke as one translucent sheet laid over
+  /// the page.
+  ///
+  /// Two things have to hold at once. Highlighters of different colors
+  /// mix into each other where they cross, the way real markers do, so
+  /// they are combined with [BlendMode.darken] — but that same blend
+  /// keeps whatever is darker, which left a highlighter invisible over
+  /// a black line.
+  ///
+  /// So the mixing happens among the highlighters only, on a sheet of
+  /// their own, and the finished sheet is then laid over the page with
+  /// plain alpha. Ink underneath is tinted by it and still reads
+  /// through.
   void _drawHighlighterStrokes(Canvas canvas, Rect canvasRect) {
-    final layerPaint = Paint()
-      ..blendMode = invert ? BlendMode.lighten : BlendMode.darken
-      ..color = Colors.white.withAlpha(Highlighter.alpha);
+    final highlighterStrokes = strokes.where(
+      (stroke) => stroke.toolId == .highlighter,
+    );
+    if (highlighterStrokes.isEmpty) return;
+
+    canvas.saveLayer(
+      canvasRect,
+      Paint()..color = Colors.white.withAlpha(Highlighter.alpha),
+    );
+
+    final mixWithTheOthers = Paint()
+      ..blendMode = invert ? BlendMode.lighten : BlendMode.darken;
     bool needToRestoreCanvasLayer = false;
 
     Color? lastColor;
-    for (final stroke in strokes) {
-      if (stroke.toolId != .highlighter) continue;
-
+    for (final stroke in highlighterStrokes) {
       final color = stroke.color.withValues(alpha: 1).withInversion(invert);
 
       if (color != lastColor) {
-        // new layer for each color
+        // A layer per color, so that strokes of one color don't build
+        // up where they overlap.
         if (needToRestoreCanvasLayer) canvas.restore();
-        canvas.saveLayer(canvasRect, layerPaint);
+        canvas.saveLayer(canvasRect, mixWithTheOthers);
 
         needToRestoreCanvasLayer = true;
         lastColor = color;
@@ -125,6 +149,8 @@ class CanvasPainter extends CustomPainter {
     }
 
     if (needToRestoreCanvasLayer) canvas.restore();
+
+    canvas.restore();
   }
 
   void _drawNonHighlighterStrokes(Canvas canvas) {

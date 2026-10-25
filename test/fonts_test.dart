@@ -5,10 +5,14 @@ import 'package:golden_screenshot/golden_screenshot.dart';
 const _appFonts = [
   'AtkinsonHyperlegibleNext',
   'Dekko',
+  'DroidSansMono',
   'FiraMono',
+  'InconsolataLGC',
   'Inter',
   'JetBrainsMono',
   'Neucha',
+  'UbuntuSans',
+  'UbuntuMono',
 ];
 
 void main() {

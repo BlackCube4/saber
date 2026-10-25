@@ -28,7 +28,23 @@ enum CanvasTextFont {
   ///
   /// Appended at the end because [CanvasTextFont] values are persisted
   /// by their index, so inserting a value would change saved settings.
-  jetBrainsMono('JetBrains Mono', 'JetBrainsMono', saberMonoFontFallbacks);
+  jetBrainsMono('JetBrains Mono', 'JetBrainsMono', saberMonoFontFallbacks),
+
+  /// A monospace font from Android, with a narrow, upright look.
+  droidSansMono('Droid Sans Mono', 'DroidSansMono', saberMonoFontFallbacks),
+
+  /// A monospace font with a tall x-height and slashed zeros.
+  inconsolataLgc('Inconsolata LGC', 'InconsolataLGC', saberMonoFontFallbacks),
+
+  /// Ubuntu's monospace font, rounder than the others.
+  ubuntuMono('Ubuntu Mono', 'UbuntuMono', saberMonoFontFallbacks),
+
+  /// Ubuntu's sans-serif font, for reading rather than for code.
+  ///
+  /// Registered as `UbuntuSans`, not `Ubuntu`: the sans-serif fallback
+  /// list has an `Ubuntu` entry for a font installed on the system, and
+  /// taking that name would change what [system] resolves to.
+  ubuntu('Ubuntu', 'UbuntuSans', saberSansSerifFontFallbacks);
 
   new(this.label, this.fontFamily, this.fontFamilyFallback);
 

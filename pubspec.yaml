@@ -267,12 +267,49 @@ flutter:
           weight: 500
         - asset: assets/google_fonts/Fira_Mono/FiraMono-Bold.ttf
           weight: 700
+    - family: DroidSansMono
+      fonts:
+        - asset: assets/fonts/Droid_Sans_Mono/DroidSansMono.ttf
+    - family: InconsolataLGC
+      fonts:
+        - asset: assets/fonts/Inconsolata_LGC/Inconsolata-LGC.otf
+        - asset: assets/fonts/Inconsolata_LGC/Inconsolata-LGC-Italic.otf
+          style: italic
+        - asset: assets/fonts/Inconsolata_LGC/Inconsolata-LGC-Bold.otf
+          weight: 700
+        - asset: assets/fonts/Inconsolata_LGC/Inconsolata-LGC-BoldItalic.otf
+          weight: 700
+          style: italic
     - family: JetBrainsMono
       fonts:
         - asset: assets/google_fonts/JetBrains_Mono/JetBrainsMono.ttf
     - family: Neucha
       fonts:
         - asset: assets/google_fonts/Neucha/Neucha-Regular.ttf
+    # Named UbuntuSans rather than Ubuntu: the sans-serif fallback list
+    # has an 'Ubuntu' entry meant for a font installed on the system,
+    # and registering that name here would change what the System font
+    # setting resolves to.
+    - family: UbuntuSans
+      fonts:
+        - asset: assets/fonts/Ubuntu/Ubuntu-R.ttf
+        - asset: assets/fonts/Ubuntu/Ubuntu-RI.ttf
+          style: italic
+        - asset: assets/fonts/Ubuntu/Ubuntu-B.ttf
+          weight: 700
+        - asset: assets/fonts/Ubuntu/Ubuntu-BI.ttf
+          weight: 700
+          style: italic
+    - family: UbuntuMono
+      fonts:
+        - asset: assets/fonts/Ubuntu/UbuntuMono-R.ttf
+        - asset: assets/fonts/Ubuntu/UbuntuMono-RI.ttf
+          style: italic
+        - asset: assets/fonts/Ubuntu/UbuntuMono-B.ttf
+          weight: 700
+        - asset: assets/fonts/Ubuntu/UbuntuMono-BI.ttf
+          weight: 700
+          style: italic
 
   shaders:
     - shaders/pencil.frag

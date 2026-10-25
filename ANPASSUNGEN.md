@@ -176,6 +176,38 @@ Inline-Code, Code-Block, Hoch- und Tiefstellen sind ausgeblendet
 (`showInlineCode` und Geschwister in der `QuillSimpleToolbarConfig`). Das
 sind Überbleibsel aus Quills Markdown-Herkunft.
 
+## 11. Überall auf der Seite tippen, Tabstopps
+
+`lib/data/editor/saber_quill_controller.dart` und
+`lib/data/editor/text_padding.dart`: ein Tippen auf eine leere Stelle
+füllt die Zeilen bis dorthin mit Leerzeilen auf, und Text weiter unten
+bleibt liegen, wo er liegt. Tab setzt einen eigenen Knoten in die Zeile
+(`lib/components/canvas/quill/tab_embed.dart`), keine Leerzeichen und
+keinen Absatz-Einzug.
+
+## 12. Sprachnotizen
+
+`lib/components/canvas/quill/audio_embed.dart`,
+`audio_player_chip.dart`, `lib/data/editor/voice_notes.dart`,
+`voice_note_length.dart`, `lib/components/editor/recording_banner.dart`.
+Neue Abhängigkeiten: `record` und `audioplayers`. Unter
+`third_party/audioplayers_linux` liegt eine gepatchte Fassung des
+Linux-Plugins, eingehängt über `dependency_overrides`.
+
+## 13. Tabellen
+
+`lib/components/canvas/quill/table_data.dart`, `table_block.dart`,
+`table_embed.dart`, dazu `grid_lines.dart` und `delta_json.dart`.
+Spalten in ganzen Rasterkästchen, Zeilenhöhen auf Kästchen gerundet.
+
+## 14. Bilder stapeln
+
+`EditorPage.restackImage` plus zwei Knöpfe in
+`lib/components/toolbar/image_bar.dart` und zwei neue Einträge im
+Verlauf (`imageForward`, `imageBackward`).
+
+Zum Aufbau der Punkte 11 bis 14 und zu den Fallen dabei: `STAND.md`.
+
 ## Bauen
 
 Flutter liegt als Submodul im Projekt (`submodules/flutter`, Version 3.47.7),

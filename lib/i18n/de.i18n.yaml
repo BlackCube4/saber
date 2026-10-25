@@ -353,6 +353,7 @@ editor:
     lineThicknessDescription: Hintergrundstrichstärke
     backgroundImageFit: Background image fit
     backgroundPattern: Hintergrundmuster
+    onlyThisPage: Nur diese Seite
     import: Importieren
     watchServer: Halte nach Aktualisierungen auf dem Server Ausschau
     watchServerReadOnly: Bearbeiten ist deaktiviert, solange du den Server beobachtest

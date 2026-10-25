@@ -13,6 +13,7 @@ import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
+import 'package:sbn/canvas_background_pattern.dart';
 import 'package:sbn/has_size.dart';
 
 typedef CanvasKey = GlobalKey<State<InnerCanvas>>;
@@ -62,6 +63,10 @@ class EditorPage extends ChangeNotifier implements HasSize {
   final QuillStruct quill;
 
   EditorImage? backgroundImage;
+
+  /// The pattern this page alone uses, or null to follow the rest of
+  /// the document.
+  CanvasBackgroundPattern? backgroundPattern;
 
   bool get isEmpty =>
       strokes.isEmpty &&
@@ -120,6 +125,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
     List<EditorImage>? images,
     QuillStruct? quill,
     this.backgroundImage,
+    this.backgroundPattern,
   }) : assert(
          (size == null) || (width == null && height == null),
          "size and width/height shouldn't both be specified",
@@ -169,6 +175,9 @@ class EditorPage extends ChangeNotifier implements HasSize {
             : SaberQuillController.basic(),
         focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
       ),
+      backgroundPattern: json['bp'] != null
+          ? CanvasBackgroundPattern.fromName(json['bp'] as String)
+          : null,
       backgroundImage: json['b'] != null
           ? parseImageJson(
               json['b'],
@@ -184,6 +193,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
   Map<String, dynamic> toJson(OrderedAssetCache assets) => {
     'w': size.width,
     'h': size.height,
+    if (backgroundPattern != null) 'bp': backgroundPattern!.name,
     if (strokes.isNotEmpty)
       's': strokes.map((stroke) => stroke.toJson()).toList(),
     if (images.isNotEmpty)
@@ -330,12 +340,14 @@ class EditorPage extends ChangeNotifier implements HasSize {
     List<EditorImage>? images,
     QuillStruct? quill,
     EditorImage? backgroundImage,
+    CanvasBackgroundPattern? backgroundPattern,
   }) => EditorPage(
     size: size ?? this.size,
     strokes: strokes ?? this.strokes,
     images: images ?? this.images,
     quill: quill ?? this.quill,
     backgroundImage: backgroundImage ?? this.backgroundImage,
+    backgroundPattern: backgroundPattern ?? this.backgroundPattern,
   );
 
   /// Clones this page for use in a screenshot.

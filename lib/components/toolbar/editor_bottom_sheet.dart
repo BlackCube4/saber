@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:saber/components/canvas/canvas_background_preview.dart';
 import 'package:saber/components/canvas/canvas_image_dialog.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
+import 'package:saber/components/theming/adaptive_switch.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/list_extensions.dart';
@@ -19,6 +20,7 @@ class EditorBottomSheet extends StatefulWidget {
     required this.coreInfo,
     required this.currentPageIndex,
     required this.setBackgroundPattern,
+    required this.setPageBackgroundPattern,
     required this.setLineHeight,
     required this.setLineThickness,
     required this.removeBackgroundImage,
@@ -37,6 +39,10 @@ class EditorBottomSheet extends StatefulWidget {
   final EditorCoreInfo coreInfo;
   final int? currentPageIndex;
   final void Function(CanvasBackgroundPattern) setBackgroundPattern;
+
+  /// Gives the current page a pattern of its own, or null to let it
+  /// follow the rest of the document again.
+  final void Function(CanvasBackgroundPattern?) setPageBackgroundPattern;
   final void Function(int) setLineHeight;
   final void Function(int) setLineThickness;
   final VoidCallback removeBackgroundImage;
@@ -62,6 +68,9 @@ class _EditorBottomSheetState extends State<EditorBottomSheet> {
     final page = widget.coreInfo.pages.getOrNull(widget.currentPageIndex ?? -1);
     final pageSize = page?.size ?? EditorPage.defaultSize;
     final backgroundImage = page?.backgroundImage;
+    final pageHasItsOwnPattern = page?.backgroundPattern != null;
+    final effectivePattern =
+        page?.backgroundPattern ?? widget.coreInfo.backgroundPattern;
 
     final previewSize = Size(
       CanvasBackgroundPreview.fixedWidth,
@@ -186,9 +195,26 @@ class _EditorBottomSheetState extends State<EditorBottomSheet> {
               ),
               const SizedBox(height: 16),
             ],
-            Text(
-              t.editor.menu.backgroundPattern,
-              style: TextTheme.of(context).titleMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t.editor.menu.backgroundPattern,
+                    style: TextTheme.of(context).titleMedium,
+                  ),
+                ),
+                Text(t.editor.menu.onlyThisPage),
+                AdaptiveSwitch(
+                  value: pageHasItsOwnPattern,
+                  onChanged: (onlyThisPage) => setState(() {
+                    // Turning it on keeps what is showing, so nothing
+                    // moves until a pattern is picked.
+                    widget.setPageBackgroundPattern(
+                      onlyThisPage ? effectivePattern : null,
+                    );
+                  }),
+                ),
+              ],
             ),
             SizedBox(
               height: previewSize.height,
@@ -202,14 +228,16 @@ class _EditorBottomSheetState extends State<EditorBottomSheet> {
                   return InkWell(
                     borderRadius: const .all(.circular(8)),
                     onTap: () => setState(() {
-                      widget.setBackgroundPattern(backgroundPattern);
+                      if (pageHasItsOwnPattern) {
+                        widget.setPageBackgroundPattern(backgroundPattern);
+                      } else {
+                        widget.setBackgroundPattern(backgroundPattern);
+                      }
                     }),
                     child: Stack(
                       children: [
                         CanvasBackgroundPreview(
-                          selected:
-                              widget.coreInfo.backgroundPattern ==
-                              backgroundPattern,
+                          selected: effectivePattern == backgroundPattern,
                           invert: widget.invert,
                           backgroundColor:
                               widget.coreInfo.backgroundColor ??

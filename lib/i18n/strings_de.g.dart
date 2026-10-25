@@ -803,6 +803,7 @@ class _Translations$editor$menu$de extends Translations$editor$menu$en {
 	@override String get lineThicknessDescription => 'Hintergrundstrichstärke';
 	@override String get backgroundImageFit => 'Background image fit';
 	@override String get backgroundPattern => 'Hintergrundmuster';
+	@override String get onlyThisPage => 'Nur diese Seite';
 	@override String get import => 'Importieren';
 	@override String get watchServer => 'Halte nach Aktualisierungen auf dem Server Ausschau';
 	@override String get watchServerReadOnly => 'Bearbeiten ist deaktiviert, solange du den Server beobachtest';

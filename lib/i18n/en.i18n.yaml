@@ -353,6 +353,7 @@ editor:
     lineThicknessDescription: Background line thickness
     backgroundImageFit: Background image fit
     backgroundPattern: Background pattern
+    onlyThisPage: Only this page
     import: Import
     watchServer: Watch for updates on the server
     watchServerReadOnly: Editing is disabled while watching the server

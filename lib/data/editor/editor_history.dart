@@ -150,6 +150,7 @@ class EditorHistoryItem {
     this.quillChange,
     this.colorChange,
     this.backgroundPatternChange,
+    this.pageBackgroundPatternChange,
   }) : assert(
          type != .move || offset != null,
          'Offset must be provided for move',
@@ -177,6 +178,11 @@ class EditorHistoryItem {
        assert(
          type != .backgroundPattern || backgroundPatternChange != null,
          'Background pattern change must be provided for backgroundPattern',
+       ),
+       assert(
+         type != .pageBackgroundPattern || pageBackgroundPatternChange != null,
+         'Page background pattern change must be provided for '
+         'pageBackgroundPattern',
        );
 
   final EditorHistoryItemType type;
@@ -193,6 +199,10 @@ class EditorHistoryItem {
   final Map<Stroke, Change<Color>>? colorChange;
   final Change<CanvasBackgroundPattern>? backgroundPatternChange;
 
+  /// A change to one page's own pattern. Null means that page follows
+  /// the rest of the document again.
+  final Change<CanvasBackgroundPattern?>? pageBackgroundPatternChange;
+
   EditorHistoryItem copyWith({
     EditorHistoryItemType? type,
     int? pageIndex,
@@ -204,6 +214,7 @@ class EditorHistoryItem {
     DocChange? quillChange,
     Map<Stroke, Change<Color>>? colorChange,
     Change<CanvasBackgroundPattern>? backgroundPatternChange,
+    Change<CanvasBackgroundPattern?>? pageBackgroundPatternChange,
   }) {
     return EditorHistoryItem(
       type: type ?? this.type,
@@ -217,6 +228,8 @@ class EditorHistoryItem {
       colorChange: colorChange ?? this.colorChange,
       backgroundPatternChange:
           backgroundPatternChange ?? this.backgroundPatternChange,
+      pageBackgroundPatternChange:
+          pageBackgroundPatternChange ?? this.pageBackgroundPatternChange,
     );
   }
 }
@@ -231,5 +244,6 @@ enum EditorHistoryItemType {
   quillUndoneChange,
   changeColor,
   backgroundPattern,
+  pageBackgroundPattern,
   rotatePage,
 }

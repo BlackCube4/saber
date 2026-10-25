@@ -449,6 +449,10 @@ class EditorState extends State<Editor> {
             stroke.color = item.colorChange![stroke]!.previous;
           }
 
+        case .pageBackgroundPattern:
+          coreInfo.pages[item.pageIndex].backgroundPattern =
+              item.pageBackgroundPatternChange!.previous;
+
         case .backgroundPattern:
           coreInfo.backgroundPattern = item.backgroundPatternChange!.previous;
       }
@@ -507,6 +511,14 @@ class EditorState extends State<Editor> {
             ),
           ),
         );
+      case .pageBackgroundPattern:
+        undo(
+          item.copyWith(
+            pageBackgroundPatternChange: item.pageBackgroundPatternChange!
+                .reverse(),
+          ),
+        );
+
       case .backgroundPattern:
         undo(
           item.copyWith(
@@ -1938,6 +1950,27 @@ class EditorState extends State<Editor> {
             type: .backgroundPattern,
             pageIndex: currentPageIndex,
             backgroundPatternChange: Change(
+              previous: previous,
+              current: pattern,
+            ),
+            strokes: [],
+            images: [],
+          ),
+        );
+        autosaveAfterDelay();
+      }),
+      setPageBackgroundPattern: (pattern) => setState(() {
+        if (coreInfo.readOnly) return;
+        final pageIndex = currentPageIndex;
+        final page = coreInfo.pages[pageIndex];
+        final previous = page.backgroundPattern;
+        if (previous == pattern) return;
+        page.backgroundPattern = pattern;
+        history.recordChange(
+          EditorHistoryItem(
+            type: .pageBackgroundPattern,
+            pageIndex: pageIndex,
+            pageBackgroundPatternChange: Change(
               previous: previous,
               current: pattern,
             ),

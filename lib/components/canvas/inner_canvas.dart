@@ -137,6 +137,10 @@ class _InnerCanvasState extends State<InnerCanvas> {
     }
 
     final page = widget.coreInfo.pages[widget.pageIndex];
+    // A page can carry a pattern of its own; otherwise it follows the
+    // rest of the document.
+    final backgroundPattern =
+        page.backgroundPattern ?? widget.coreInfo.backgroundPattern;
 
     // Tell the controller how wide the page is, so that a line which
     // wraps by itself can be set against the blank rows below it.
@@ -153,7 +157,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
       final textWidth =
           widget.width -
           InnerCanvas.quillPadding(
-            widget.coreInfo.backgroundPattern,
+            backgroundPattern,
             widget.coreInfo.lineHeight,
           ).horizontal;
       controller.measureWrappedRows = (paragraph) {
@@ -203,7 +207,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
               ),
               keyboardAppearance: invert ? .dark : .light,
               padding: InnerCanvas.quillPadding(
-                widget.coreInfo.backgroundPattern,
+                backgroundPattern,
                 widget.coreInfo.lineHeight,
               ),
               showCodeBlockLineNumbers: false,
@@ -228,7 +232,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
             if (page.backgroundImage != null) {
               return CanvasBackgroundPattern.none;
             } else {
-              return widget.coreInfo.backgroundPattern;
+              return backgroundPattern;
             }
           }(),
           lineHeight: widget.coreInfo.lineHeight,
@@ -286,7 +290,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
                     onPointerUp: widget.textEditing && !widget.coreInfo.readOnly
                         ? (event) {
                             final inset = InnerCanvas.quillPadding(
-                              widget.coreInfo.backgroundPattern,
+                              backgroundPattern,
                               widget.coreInfo.lineHeight,
                             );
                             final local =

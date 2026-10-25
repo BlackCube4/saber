@@ -1343,6 +1343,9 @@ class Translations$editor$menu$en {
 	/// en: 'Background pattern'
 	String get backgroundPattern => 'Background pattern';
 
+	/// en: 'Only this page'
+	String get onlyThisPage => 'Only this page';
+
 	/// en: 'Import'
 	String get import => 'Import';
 

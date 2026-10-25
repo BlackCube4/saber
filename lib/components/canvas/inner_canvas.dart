@@ -6,6 +6,7 @@ import 'package:saber/components/canvas/_canvas_painter.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/quill/audio_embed.dart';
 import 'package:saber/components/canvas/quill/tab_embed.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
@@ -123,6 +124,20 @@ class _InnerCanvasState extends State<InnerCanvas> {
     if (mounted) setState(() {});
   }
 
+  /// How far it is from the top of a line of writing down to the
+  /// baseline the letters stand on.
+  ///
+  /// This is the room an embed has to take up without making the line
+  /// taller than one cell of the grid, which would put every line
+  /// below it out of step with the pattern.
+  static double _roomAboveTheBaseline(TextStyle paragraphStyle) {
+    final painter = TextPainter(
+      text: TextSpan(text: 'x', style: paragraphStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    return painter.computeLineMetrics().first.ascent;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -142,24 +157,24 @@ class _InnerCanvasState extends State<InnerCanvas> {
     final backgroundPattern =
         page.backgroundPattern ?? widget.coreInfo.backgroundPattern;
 
+    final font = stows.canvasTextFont.value;
+    final paragraphStyle = TextStyle(
+      fontFamily: font.fontFamily,
+      fontFamilyFallback: font.fontFamilyFallback,
+      // Matches the paragraph style in SaberQuillStyles.
+      fontSize: widget.coreInfo.lineHeight * 0.7,
+      height: 1 / 0.7,
+    );
+    final padding = InnerCanvas.quillPadding(
+      backgroundPattern,
+      widget.coreInfo.lineHeight,
+    );
+
     // Tell the controller how wide the page is, so that a line which
     // wraps by itself can be set against the blank rows below it.
     final controller = page.quill.controller;
     if (controller is SaberQuillController) {
-      final font = stows.canvasTextFont.value;
-      final paragraphStyle = TextStyle(
-        fontFamily: font.fontFamily,
-        fontFamilyFallback: font.fontFamilyFallback,
-        // Matches the paragraph style in SaberQuillStyles.
-        fontSize: widget.coreInfo.lineHeight * 0.7,
-        height: 1 / 0.7,
-      );
-      final textWidth =
-          widget.width -
-          InnerCanvas.quillPadding(
-            backgroundPattern,
-            widget.coreInfo.lineHeight,
-          ).horizontal;
+      final textWidth = widget.width - padding.horizontal;
       controller.measureWrappedRows = (paragraph) {
         final painter = TextPainter(
           text: TextSpan(
@@ -192,6 +207,14 @@ class _InnerCanvasState extends State<InnerCanvas> {
               showCursor: true,
               embedBuilders: [
                 TabEmbedBuilder(lineHeight: widget.coreInfo.lineHeight),
+                AudioEmbedBuilder(
+                  lineHeight: widget.coreInfo.lineHeight,
+                  gridOffset: AudioEmbedBuilder.gridOffsetInLine(
+                    paddingAboveTheFirstLine: padding.top,
+                    lineHeight: widget.coreInfo.lineHeight,
+                  ),
+                  roomAboveTheBaseline: _roomAboveTheBaseline(paragraphStyle),
+                ),
               ],
               // Tab puts a gap in the line that reaches the next cell
               // of the grid, rather than indenting the whole line or
@@ -206,10 +229,7 @@ class _InnerCanvasState extends State<InnerCanvas> {
                 widget.coreInfo.pages[widget.pageIndex].quill.controller,
               ),
               keyboardAppearance: invert ? .dark : .light,
-              padding: InnerCanvas.quillPadding(
-                backgroundPattern,
-                widget.coreInfo.lineHeight,
-              ),
+              padding: padding,
               showCodeBlockLineNumbers: false,
             ),
             scrollController: ScrollController(),

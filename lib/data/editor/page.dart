@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show FragmentShader;
@@ -10,9 +11,12 @@ import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
+import 'package:saber/components/canvas/quill/audio_embed.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
+import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
+import 'package:saber/pages/editor/editor.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 import 'package:sbn/has_size.dart';
 
@@ -169,7 +173,21 @@ class EditorPage extends ChangeNotifier implements HasSize {
       quill: QuillStruct(
         controller: json['q'] != null
             ? SaberQuillController(
-                document: Document.fromJson(json['q'] as List),
+                document: Document.fromJson(
+                  AudioSources.rewrite(json['q'] as List, (source) {
+                    // sbnPath is Saber's own path for the note; the
+                    // attachment beside it has to be turned into a
+                    // real one before anything can play it.
+                    final attachment = AudioSources.fileFor(
+                      source,
+                      sbnPath: sbnPath,
+                      extension: Editor.extension,
+                    );
+                    return attachment == null
+                        ? source
+                        : FileManager.getFile(attachment).path;
+                  }),
+                ),
                 selection: const TextSelection.collapsed(offset: 0),
               )
             : SaberQuillController.basic(),
@@ -199,7 +217,12 @@ class EditorPage extends ChangeNotifier implements HasSize {
     if (images.isNotEmpty)
       'i': images.map((image) => image.toJson(assets)).toList(),
     if (!quill.controller.document.isEmpty())
-      'q': quill.controller.document.toDelta().toJson(),
+      // Voice notes point at their recording's file while the note is
+      // open; on the way out they point at an attachment instead.
+      'q': AudioSources.rewrite(
+        quill.controller.document.toDelta().toJson(),
+        (source) => assets.addFile(File('$source')),
+      ),
     if (backgroundImage != null) 'b': backgroundImage?.toJson(assets),
   };
 

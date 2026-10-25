@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  audioplayers_linux
   desktop_webview_window
   dynamic_color
   file_selector_linux
@@ -11,6 +12,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   irondash_engine_context
   open_file_linux
   printing
+  record_linux
   screen_retriever_linux
   sentry_flutter
   super_native_extensions

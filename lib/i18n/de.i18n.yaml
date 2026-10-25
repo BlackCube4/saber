@@ -278,11 +278,15 @@ update:
   update: Aktualisieren
   downloadNotAvailableYet: Der Download ist für deine Platform noch nicht verfügbar. Bitte schaue in Kürze noch einmal nach.
 editor:
+  voiceNoteUnplayable: Diese Aufnahme lässt sich auf diesem Gerät nicht abspielen
   toolbar:
     toggleColors: Farben umschalten (Strg + C)
     select: Auswählen
     toggleEraser: Radierer umschalten (Strg + E)
     photo: Foto
+    voiceNote: Sprachnotiz
+    stopRecording: Aufnahme beenden
+    noMicrophone: Kein Zugriff auf das Mikrofon
     text: Text
     toggleFingerDrawing: Umschalten auf manuelles Zeichnen (Strg + F)
     undo: Rückgängig

@@ -304,6 +304,10 @@ class Translations$editor$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'This recording cannot be played on this device'
+	String get voiceNoteUnplayable => 'This recording cannot be played on this device';
+
 	late final Translations$editor$toolbar$en toolbar = Translations$editor$toolbar$en.internal(_root);
 	late final Translations$editor$pens$en pens = Translations$editor$pens$en.internal(_root);
 	late final Translations$editor$penOptions$en penOptions = Translations$editor$penOptions$en.internal(_root);
@@ -1096,6 +1100,15 @@ class Translations$editor$toolbar$en {
 
 	/// en: 'Images'
 	String get photo => 'Images';
+
+	/// en: 'Voice note'
+	String get voiceNote => 'Voice note';
+
+	/// en: 'Stop recording'
+	String get stopRecording => 'Stop recording';
+
+	/// en: 'Not allowed to use the microphone'
+	String get noMicrophone => 'Not allowed to use the microphone';
 
 	/// en: 'Text'
 	String get text => 'Text';

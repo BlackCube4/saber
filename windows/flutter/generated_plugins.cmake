@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  audioplayers_windows
   connectivity_plus
   desktop_webview_window
   dynamic_color
@@ -11,6 +12,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   irondash_engine_context
   permission_handler_windows
   printing
+  record_windows
   screen_retriever_windows
   sentry_flutter
   share_plus

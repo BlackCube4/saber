@@ -218,6 +218,7 @@ class _Translations$editor$de extends Translations$editor$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get voiceNoteUnplayable => 'Diese Aufnahme lässt sich auf diesem Gerät nicht abspielen';
 	@override late final _Translations$editor$toolbar$de toolbar = _Translations$editor$toolbar$de._(_root);
 	@override late final _Translations$editor$pens$de pens = _Translations$editor$pens$de._(_root);
 	@override late final _Translations$editor$penOptions$de penOptions = _Translations$editor$penOptions$de._(_root);
@@ -685,6 +686,9 @@ class _Translations$editor$toolbar$de extends Translations$editor$toolbar$en {
 	@override String get select => 'Auswählen';
 	@override String get toggleEraser => 'Radierer umschalten (Strg + E)';
 	@override String get photo => 'Foto';
+	@override String get voiceNote => 'Sprachnotiz';
+	@override String get stopRecording => 'Aufnahme beenden';
+	@override String get noMicrophone => 'Kein Zugriff auf das Mikrofon';
 	@override String get text => 'Text';
 	@override String get toggleFingerDrawing => 'Umschalten auf manuelles Zeichnen (Strg + F)';
 	@override String get undo => 'Rückgängig';

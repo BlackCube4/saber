@@ -162,6 +162,8 @@ dependencies:
   dynamic_yaru: ^0.2.0
   image: 4.10.2  # 4.11.0 has a broken version constraint for `archive`
   pool: ^1.5.2
+  record: ^7.1.2
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -194,6 +196,12 @@ dependency_overrides:
 
   # https://github.com/GregoryConrad/native_toolchain_rust/issues/103
   native_toolchain_rust: 1.0.4+0
+
+  # Playing a voice note faster raises its pitch on Linux, and only
+  # there. The copy under third_party puts GStreamer's scaletempo into
+  # the chain. See third_party/audioplayers_linux/SABER-PATCH.md.
+  audioplayers_linux:
+    path: third_party/audioplayers_linux
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

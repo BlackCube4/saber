@@ -278,11 +278,15 @@ update:
   update: Update
   downloadNotAvailableYet: The download isn't available yet for your platform. Please check back shortly.
 editor:
+  voiceNoteUnplayable: This recording cannot be played on this device
   toolbar:
     toggleColors: Toggle colors (Ctrl C)
     select: Select
     toggleEraser: Toggle eraser (Ctrl E)
     photo: Images
+    voiceNote: Voice note
+    stopRecording: Stop recording
+    noMicrophone: Not allowed to use the microphone
     text: Text
     toggleFingerDrawing: Toggle finger drawing (Ctrl F)
     undo: Undo

@@ -20,8 +20,10 @@ import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/quill/audio_embed.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
+import 'package:saber/components/editor/recording_banner.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
@@ -37,6 +39,7 @@ import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/editor/text_padding.dart';
+import 'package:saber/data/editor/voice_notes.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -1395,6 +1398,50 @@ class EditorState extends State<Editor> {
     });
   }
 
+  final voiceNotes = VoiceNotes();
+
+  /// When the voice note being recorded started, or null when nothing
+  /// is being recorded.
+  DateTime? recordingSince;
+  bool get isRecording => recordingSince != null;
+
+  /// Starts a voice note, or ends the one being recorded and drops it
+  /// into the page's text.
+  Future<void> toggleRecording() async {
+    if (coreInfo.readOnly) return;
+
+    if (!isRecording) {
+      final started = await voiceNotes.start();
+      if (!mounted) return;
+      if (!started) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(t.editor.toolbar.noMicrophone)));
+        return;
+      }
+      setState(() => recordingSince = DateTime.now());
+      return;
+    }
+
+    final recording = await voiceNotes.stop();
+    if (!mounted) return;
+    setState(() => recordingSince = null);
+    if (recording == null) return;
+
+    final quill = coreInfo.pages[currentPageIndex].quill;
+    final controller = quill.controller;
+    final at = controller.selection.isValid
+        ? controller.selection.start
+        : controller.document.length - 1;
+    controller.replaceText(
+      at,
+      0,
+      AudioEmbed(recording),
+      TextSelection.collapsed(offset: at + 1),
+    );
+    autosaveAfterDelay();
+  }
+
   Future paste() async {
     // Anything cut or copied inside Saber takes precedence, so that
     // cutting and pasting with the keyboard does what you'd expect.
@@ -1558,6 +1605,23 @@ class EditorState extends State<Editor> {
       },
       transformationController: _transformationController,
     );
+
+    final since = recordingSince;
+    final canvasAndRecording = since == null
+        ? canvas
+        : Stack(
+            children: [
+              Positioned.fill(child: canvas),
+              Positioned(
+                top: 16,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: RecordingBanner(since: since, onStop: toggleRecording),
+                ),
+              ),
+            ],
+          );
 
     final readonlyBanner = ReadOnlyBanner(
       coreInfo.readOnlyReason,
@@ -1769,6 +1833,8 @@ class EditorState extends State<Editor> {
             lastSeenPointerCount = 0;
           },
           pickPhoto: _pickPhotos,
+          toggleRecording: toggleRecording,
+          isRecording: isRecording,
           paste: paste,
           exportAsSba: exportAsSba,
           exportAsPdf: exportAsPdf,
@@ -1788,7 +1854,7 @@ class EditorState extends State<Editor> {
           Expanded(
             child: Column(
               children: [
-                Expanded(child: canvas),
+                Expanded(child: canvasAndRecording),
                 readonlyBanner,
               ],
             ),
@@ -1802,7 +1868,7 @@ class EditorState extends State<Editor> {
             ? VerticalDirection.up
             : VerticalDirection.down,
         children: [
-          Expanded(child: canvas),
+          Expanded(child: canvasAndRecording),
           toolbar,
           readonlyBanner,
         ],
@@ -2274,6 +2340,7 @@ class EditorState extends State<Editor> {
   @override
   void dispose() {
     unawaited(_cleanUpAsync());
+    unawaited(voiceNotes.dispose());
 
     DynamicMaterialApp.removeFullscreenListener(_setState);
 

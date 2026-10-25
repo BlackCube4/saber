@@ -51,9 +51,13 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
   /// Reads the length out of the file, so that it is showing before
   /// anything is played. See [voiceNoteLength].
   Future<void> _readLength() async {
+    final missing = !File(widget.source).existsSync();
     final length = await voiceNoteLength(widget.source);
-    if (length == null || !mounted) return;
-    setState(() => _length ??= length);
+    if (!mounted) return;
+    setState(() {
+      _missing = missing;
+      _length ??= length;
+    });
   }
 
   AudioPlayer? _player;
@@ -65,6 +69,10 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
   /// Set when the recording can't be played, which usually means the
   /// system has no codec for it.
   var _broken = false;
+
+  /// Whether the recording's file is there at all. Looked at once,
+  /// rather than on the way through every frame.
+  var _missing = false;
 
   /// Opened on first use: a page full of voice notes shouldn't hold a
   /// player open for every one of them.
@@ -163,7 +171,7 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final cell = widget.height;
-    final missing = _broken || !File(widget.source).existsSync();
+    final missing = _broken || _missing;
     final length = _length;
     final canScrub = !missing && length != null && length > Duration.zero;
     final played = canScrub
@@ -172,12 +180,14 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: cell * 0.1),
-      child: Material(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.22),
-          colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            colorScheme.primary.withValues(alpha: 0.22),
+            colorScheme.surface,
+          ),
+          borderRadius: BorderRadius.all(Radius.circular(cell * 0.4)),
         ),
-        borderRadius: BorderRadius.all(Radius.circular(cell * 0.4)),
         child: SizedBox(
           height: cell,
           width: cell * 12,

@@ -11,6 +11,7 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
+import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/tools/laser_pointer.dart';
 import 'package:sbn/has_size.dart';
 
@@ -130,7 +131,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
        quill =
            quill ??
            QuillStruct(
-             controller: QuillController.basic(),
+             controller: SaberQuillController.basic(),
              focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
            );
 
@@ -161,11 +162,11 @@ class EditorPage extends ChangeNotifier implements HasSize {
       ),
       quill: QuillStruct(
         controller: json['q'] != null
-            ? QuillController(
+            ? SaberQuillController(
                 document: Document.fromJson(json['q'] as List),
                 selection: const TextSelection.collapsed(offset: 0),
               )
-            : QuillController.basic(),
+            : SaberQuillController.basic(),
         focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
       ),
       backgroundImage: json['b'] != null
@@ -368,7 +369,7 @@ class QuillStruct {
   }
 
   QuillStruct cloneForScreenshot() => QuillStruct(
-    controller: QuillController(
+    controller: SaberQuillController(
       document: Document.fromDelta(controller.document.toDelta()),
       selection: const TextSelection.collapsed(offset: 0),
     ),

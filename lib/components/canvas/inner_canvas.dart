@@ -7,6 +7,7 @@ import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
+import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/select.dart';
 import 'package:saber/data/tools/shape_fitting.dart';
@@ -28,6 +29,7 @@ class InnerCanvas extends StatefulWidget {
     required this.currentStrokeDetectedShape,
     required this.currentSelection,
     this.setAsBackground,
+    this.onTypeAt,
     this.onRenderObjectChange,
     required this.currentToolIsSelect,
     required this.currentScale,
@@ -44,6 +46,11 @@ class InnerCanvas extends StatefulWidget {
   final FittedShape? currentStrokeDetectedShape;
   final SelectResult? currentSelection;
   final void Function(EditorImage image)? setAsBackground;
+
+  /// Called when the user taps the page with the text tool, with the row
+  /// and column of the grid cell they tapped.
+  final void Function(int pageIndex, int row)? onTypeAt;
+
   final ValueChanged<RenderObject>? onRenderObjectChange;
 
   final bool currentToolIsSelect;
@@ -129,6 +136,36 @@ class _InnerCanvasState extends State<InnerCanvas> {
     }
 
     final page = widget.coreInfo.pages[widget.pageIndex];
+
+    // Tell the controller how wide the page is, so that a line which
+    // wraps by itself can be set against the blank rows below it.
+    final controller = page.quill.controller;
+    if (controller is SaberQuillController) {
+      final font = stows.canvasTextFont.value;
+      final paragraphStyle = TextStyle(
+        fontFamily: font.fontFamily,
+        fontFamilyFallback: font.fontFamilyFallback,
+        // Matches the paragraph style in SaberQuillStyles.
+        fontSize: widget.coreInfo.lineHeight * 0.7,
+        height: 1 / 0.7,
+      );
+      final textWidth =
+          widget.width -
+          InnerCanvas.quillPadding(
+            widget.coreInfo.backgroundPattern,
+            widget.coreInfo.lineHeight,
+          ).horizontal;
+      controller.measureWrappedRows = (paragraph) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: paragraph.isEmpty ? ' ' : paragraph,
+            style: paragraphStyle,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: textWidth);
+        return painter.computeLineMetrics().length;
+      };
+    }
 
     final quillEditor = widget.coreInfo.pages.isNotEmpty
         ? QuillEditor(
@@ -226,9 +263,32 @@ class _InnerCanvasState extends State<InnerCanvas> {
                   left: 0,
                   width: widget.width,
                   height: widget.height,
-                  child: IgnorePointer(
-                    ignoring: widget.coreInfo.readOnly || !widget.textEditing,
-                    child: quillEditor,
+                  // Listener rather than GestureDetector: the tap still
+                  // reaches the editor, which places the caret itself
+                  // whenever the spot already exists.
+                  child: Listener(
+                    onPointerUp: widget.textEditing && !widget.coreInfo.readOnly
+                        ? (event) {
+                            final inset = InnerCanvas.quillPadding(
+                              widget.coreInfo.backgroundPattern,
+                              widget.coreInfo.lineHeight,
+                            );
+                            final local =
+                                (context.findRenderObject() as RenderBox?)
+                                    ?.globalToLocal(event.position);
+                            if (local == null) return;
+                            widget.onTypeAt?.call(
+                              widget.pageIndex,
+                              ((local.dy - inset.top) /
+                                      widget.coreInfo.lineHeight)
+                                  .floor(),
+                            );
+                          }
+                        : null,
+                    child: IgnorePointer(
+                      ignoring: widget.coreInfo.readOnly || !widget.textEditing,
+                      child: quillEditor,
+                    ),
                   ),
                 ),
                 for (int i = 0; i < page.images.length; i++)

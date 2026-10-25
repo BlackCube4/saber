@@ -35,6 +35,8 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
+import 'package:saber/data/editor/saber_quill_controller.dart';
+import 'package:saber/data/editor/text_padding.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -1324,6 +1326,63 @@ class EditorState extends State<Editor> {
     });
   }
 
+  /// Makes room so that the caret can sit where the user tapped.
+  ///
+  /// A page's text is one flow, so a spot further down than anything
+  /// typed so far doesn't exist yet; padding the flow with blank rows
+  /// creates it.
+  ///
+  /// [visualRow] counts rows as they appear on the page. A paragraph that
+  /// wraps takes more than one of them, so it is translated into a row of
+  /// the document first.
+  void typeAt(int pageIndex, int visualRow) {
+    if (coreInfo.readOnly) return;
+    if (pageIndex >= coreInfo.pages.length) return;
+
+    final quill = coreInfo.pages[pageIndex].quill;
+    final controller = quill.controller;
+    final text = controller.document.toPlainText();
+
+    final measure = controller is SaberQuillController
+        ? controller.measureWrappedRows
+        : null;
+    final row = measure == null
+        ? visualRow
+        : TextPadding.rowForVisualRow(
+            text,
+            visualRow,
+            (row, paragraph) => measure(paragraph),
+          );
+
+    final plan = TextPadding.caretFor(text, row: row);
+    final bounds = TextPadding.rowBounds(text, row);
+    final rowIsEmpty = bounds == null || bounds.end == bounds.start;
+    if (plan.insert.isEmpty && !rowIsEmpty) {
+      // There is already text on that row; the editor places the caret.
+      return;
+    }
+
+    // After this frame, so that the editor's own handling of the tap
+    // doesn't move the caret back again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (plan.insert.isNotEmpty) {
+        controller.replaceText(
+          plan.insertAt,
+          0,
+          plan.insert,
+          TextSelection.collapsed(offset: plan.caret),
+        );
+      } else {
+        controller.updateSelection(
+          TextSelection.collapsed(offset: plan.caret),
+          flutter_quill.ChangeSource.local,
+        );
+      }
+      quill.focusNode.requestFocus();
+    });
+  }
+
   Future paste() async {
     // Anything cut or copied inside Saber takes precedence, so that
     // cutting and pasting with the keyboard does what you'd expect.
@@ -1968,6 +2027,7 @@ class EditorState extends State<Editor> {
         if (selectResult.pageIndex != pageIndex) return null;
         return selectResult;
       }(),
+      onTypeAt: typeAt,
       setAsBackground: setImageAsBackground,
       currentTool: currentTool,
       currentScale: _transformationController.value.approxScale,

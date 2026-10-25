@@ -145,6 +145,7 @@ class EditorHistoryItem {
     required this.strokes,
     required this.images,
     this.offset,
+    this.srcOffset,
     this.page,
     this.quillChange,
     this.colorChange,
@@ -183,6 +184,10 @@ class EditorHistoryItem {
   final List<Stroke> strokes;
   final List<EditorImage> images;
   final Rect? offset;
+
+  /// How much of an image was cut away, as a change to its source
+  /// rectangle. Only set when a move is a crop.
+  final Rect? srcOffset;
   final EditorPage? page;
   final DocChange? quillChange;
   final Map<Stroke, Change<Color>>? colorChange;
@@ -194,6 +199,7 @@ class EditorHistoryItem {
     List<Stroke>? strokes,
     List<EditorImage>? images,
     Rect? offset,
+    Rect? srcOffset,
     EditorPage? page,
     DocChange? quillChange,
     Map<Stroke, Change<Color>>? colorChange,
@@ -205,6 +211,7 @@ class EditorHistoryItem {
       strokes: strokes ?? this.strokes,
       images: images ?? this.images,
       offset: offset ?? this.offset,
+      srcOffset: srcOffset ?? this.srcOffset,
       page: page ?? this.page,
       quillChange: quillChange ?? this.quillChange,
       colorChange: colorChange ?? this.colorChange,

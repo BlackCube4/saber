@@ -330,6 +330,8 @@ editor:
     title: Bildoptionen
     invertible: Invertierbar
     download: Herunterladen
+    crop: Zuschneiden
+    uncrop: Zuschnitt aufheben
     setAsBackground: Als Hintergrund festlegen
     removeAsBackground: Hintergrund entfernen
     delete: Entfernen

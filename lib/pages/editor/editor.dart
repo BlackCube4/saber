@@ -422,6 +422,16 @@ class EditorState extends State<Editor> {
               image.dstRect.right - item.offset!.right,
               image.dstRect.bottom - item.offset!.bottom,
             );
+            // A crop moved the shown part of the image too.
+            final srcOffset = item.srcOffset;
+            if (srcOffset != null) {
+              image.srcRect = .fromLTRB(
+                image.srcRect.left - srcOffset.left,
+                image.srcRect.top - srcOffset.top,
+                image.srcRect.right - srcOffset.right,
+                image.srcRect.bottom - srcOffset.bottom,
+              );
+            }
           }
 
         case .quillChange:
@@ -473,6 +483,14 @@ class EditorState extends State<Editor> {
               -item.offset!.right,
               -item.offset!.bottom,
             ),
+            srcOffset: item.srcOffset == null
+                ? null
+                : Rect.fromLTRB(
+                    -item.srcOffset!.left,
+                    -item.srcOffset!.top,
+                    -item.srcOffset!.right,
+                    -item.srcOffset!.bottom,
+                  ),
           ),
         );
       case .quillChange:
@@ -769,7 +787,7 @@ class EditorState extends State<Editor> {
     if (mounted) setState(() {});
   }
 
-  void onMoveImage(EditorImage image, Rect offset) {
+  void onMoveImage(EditorImage image, Rect offset, [Rect? srcOffset]) {
     history.recordChange(
       EditorHistoryItem(
         type: .move,
@@ -777,11 +795,28 @@ class EditorState extends State<Editor> {
         strokes: [],
         images: [image],
         offset: offset,
+        srcOffset: srcOffset,
       ),
     );
     // setState to update undo button
     setState(() {});
     autosaveAfterDelay();
+  }
+
+  void setImageAsBackground(EditorImage image) {
+    final page = coreInfo.pages[image.pageIndex];
+    if (page.backgroundImage != null) {
+      // restore previous background image as normal image
+      page.images.add(page.backgroundImage!);
+    }
+    page.images.remove(image);
+    page.backgroundImage = image;
+
+    CanvasImage.activeListener
+        .notifyListenersPlease(); // un-select active image
+
+    autosaveAfterDelay();
+    setState(() {});
   }
 
   void onDeleteImage(EditorImage image) {
@@ -1472,6 +1507,8 @@ class EditorState extends State<Editor> {
         bottom: stows.editorToolbarAlignment.value != AxisDirection.up,
         child: Toolbar(
           readOnly: coreInfo.readOnly,
+          filePath: coreInfo.filePath,
+          setImageAsBackground: setImageAsBackground,
           setTool: (tool) {
             if (tool is Eraser && currentTool is Eraser) {
               // setTool(Eraser) is a special case to toggle the eraser on/off
@@ -1931,20 +1968,7 @@ class EditorState extends State<Editor> {
         if (selectResult.pageIndex != pageIndex) return null;
         return selectResult;
       }(),
-      setAsBackground: (EditorImage image) {
-        if (page.backgroundImage != null) {
-          // restore previous background image as normal image
-          page.images.add(page.backgroundImage!);
-        }
-        page.images.remove(image);
-        page.backgroundImage = image;
-
-        CanvasImage.activeListener
-            .notifyListenersPlease(); // un-select active image
-
-        autosaveAfterDelay();
-        setState(() {});
-      },
+      setAsBackground: setImageAsBackground,
       currentTool: currentTool,
       currentScale: _transformationController.value.approxScale,
     );

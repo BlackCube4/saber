@@ -3,12 +3,11 @@ import 'dart:math';
 import 'package:defer_pointer/defer_pointer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:saber/components/canvas/canvas_image_dialog.dart';
+import 'package:saber/components/canvas/image/cropped_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
-import 'package:saber/components/theming/adaptive_alert_dialog.dart';
+import 'package:saber/components/canvas/image/image_cropping.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/prefs.dart';
-import 'package:saber/i18n/strings.g.dart';
 
 class CanvasImage extends StatefulHookWidget {
   new({
@@ -35,6 +34,18 @@ class CanvasImage extends StatefulHookWidget {
   /// When notified, all [CanvasImages] will have their [active] property set to false.
   static var activeListener = ChangeNotifier();
 
+  /// The image whose handles are showing, if any.
+  ///
+  /// The toolbar watches this so it can offer that image's options
+  /// where a pen's thickness would be.
+  static final activeImage = ValueNotifier<EditorImage?>(null);
+
+  /// The image being cropped, if any.
+  ///
+  /// Held here rather than in the widget's state because it is the
+  /// toolbar that turns cropping on and off.
+  static final croppingImage = ValueNotifier<EditorImage?>(null);
+
   /// The minimum size of the interactive area for the image.
   static double minInteractiveSize = 50;
 
@@ -56,6 +67,10 @@ class _CanvasImageState extends State<CanvasImage> {
     if (value) {
       CanvasImage.activeListener
           .notifyListenersPlease(); // de-activate all other images
+      CanvasImage.activeImage.value = widget.image;
+    } else if (CanvasImage.activeImage.value == widget.image) {
+      CanvasImage.activeImage.value = null;
+      CanvasImage.croppingImage.value = null;
     }
 
     _active = value;
@@ -72,7 +87,11 @@ class _CanvasImageState extends State<CanvasImage> {
   Brightness imageBrightness = .light;
 
   Rect panStartRect = .zero;
+  Rect panStartSrcRect = .zero;
   Offset panStartPosition = .zero;
+
+  /// Whether the handles cut the image down rather than resizing it.
+  bool get cropping => CanvasImage.croppingImage.value == widget.image;
 
   @override
   void initState() {
@@ -85,12 +104,21 @@ class _CanvasImageState extends State<CanvasImage> {
     }
 
     CanvasImage.activeListener.addListener(disableActive);
+    CanvasImage.croppingImage.addListener(_redraw);
+    // The image is changed from the toolbar as well as from here, so
+    // listen to it rather than relying on whoever changed it to ask
+    // for a redraw.
+    widget.image.addListener(_redraw);
 
     super.initState();
   }
 
   void disableActive() {
     active = false;
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -120,8 +148,6 @@ class _CanvasImageState extends State<CanvasImage> {
               onTap: () {
                 active = !active;
               },
-              onLongPress: active ? showModal : null,
-              onSecondaryTap: active ? showModal : null,
               onPanStart: active
                   ? (details) {
                       panStartRect = widget.image.dstRect;
@@ -189,16 +215,14 @@ class _CanvasImageState extends State<CanvasImage> {
                             widget.image.dstRect.height,
                             CanvasImage.minImageSize,
                           ),
-                    child: SizedOverflowBox(
-                      size: widget.image.srcRect.size,
-                      child: Transform.translate(
-                        offset: -widget.image.srcRect.topLeft,
-                        child: widget.image.buildImageWidget(
-                          context: context,
-                          overrideBoxFit: widget.overrideBoxFit,
-                          isBackground: widget.isBackground,
-                          invert: imageBrightness == .dark,
-                        ),
+                    child: CroppedImage(
+                      srcRect: widget.image.srcRect,
+                      naturalSize: widget.image.naturalSize,
+                      child: widget.image.buildImageWidget(
+                        context: context,
+                        overrideBoxFit: widget.overrideBoxFit,
+                        isBackground: widget.isBackground,
+                        invert: imageBrightness == .dark,
                       ),
                     ),
                   ),
@@ -213,7 +237,8 @@ class _CanvasImageState extends State<CanvasImage> {
               for (double y = -20; y <= 20; y += 20)
                 if (x != 0 || y != 0) // ignore (0,0)
                   _CanvasImageResizeHandle(
-                    active: active,
+                    active: active || cropping,
+                    cropping: cropping,
                     position: Offset(x, y),
                     image: widget.image,
                     parent: this,
@@ -254,34 +279,28 @@ class _CanvasImageState extends State<CanvasImage> {
   void dispose() {
     widget.image.loadOut();
     CanvasImage.activeListener.removeListener(disableActive);
+    CanvasImage.croppingImage.removeListener(_redraw);
+    widget.image.removeListener(_redraw);
+    if (CanvasImage.activeImage.value == widget.image) {
+      CanvasImage.activeImage.value = null;
+      CanvasImage.croppingImage.value = null;
+    }
     super.dispose();
   }
-
-  void showModal() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AdaptiveAlertDialog(
-          title: Text(t.editor.imageOptions.title),
-          content: CanvasImageDialog(
-            filePath: widget.filePath,
-            image: widget.image,
-            redrawImage: () => setState(() {}),
-            isBackground: false,
-            toggleAsBackground: () {
-              widget.setAsBackground?.call(widget.image);
-            },
-          ),
-          actions: const [],
-        );
-      },
-    );
-  }
 }
+
+/// How much a rectangle moved, as a change to each of its edges.
+Rect _delta(Rect from, Rect to) => Rect.fromLTRB(
+  to.left - from.left,
+  to.top - from.top,
+  to.right - from.right,
+  to.bottom - from.bottom,
+);
 
 class _CanvasImageResizeHandle extends StatelessWidget {
   const new({
     required this.active,
+    this.cropping = false,
     required this.position,
     required this.image,
     required this.parent,
@@ -289,6 +308,9 @@ class _CanvasImageResizeHandle extends StatelessWidget {
   });
 
   final bool active;
+
+  /// Whether dragging cuts the image down rather than resizing it.
+  final bool cropping;
   final Offset position;
   final EditorImage image;
   final _CanvasImageState parent;
@@ -331,6 +353,7 @@ class _CanvasImageResizeHandle extends StatelessWidget {
             onPanStart: active
                 ? (details) {
                     parent.panStartRect = parent.widget.image.dstRect;
+                    parent.panStartSrcRect = parent.widget.image.srcRect;
                     parent.panStartPosition = details.localPosition;
                   }
                 : null,
@@ -338,6 +361,22 @@ class _CanvasImageResizeHandle extends StatelessWidget {
                 ? (details) {
                     final Offset delta =
                         details.localPosition - parent.panStartPosition;
+
+                    if (cropping) {
+                      // Measured from where the drag started, so that
+                      // the crop doesn't drift as the handle moves.
+                      final cropped = ImageCropping.drag(
+                        srcRect: parent.panStartSrcRect,
+                        dstRect: parent.panStartRect,
+                        naturalSize: image.naturalSize,
+                        handle: position,
+                        delta: delta,
+                      );
+                      image.srcRect = cropped.srcRect;
+                      image.dstRect = cropped.dstRect;
+                      afterDrag();
+                      return;
+                    }
 
                     double newWidth;
                     if (position.dx < 0) {
@@ -389,12 +428,10 @@ class _CanvasImageResizeHandle extends StatelessWidget {
                     if (parent.panStartRect == image.dstRect) return;
                     image.onMoveImage?.call(
                       image,
-                      .fromLTRB(
-                        image.dstRect.left - parent.panStartRect.left,
-                        image.dstRect.top - parent.panStartRect.top,
-                        image.dstRect.right - parent.panStartRect.right,
-                        image.dstRect.bottom - parent.panStartRect.bottom,
-                      ),
+                      _delta(parent.panStartRect, image.dstRect),
+                      cropping
+                          ? _delta(parent.panStartSrcRect, image.srcRect)
+                          : null,
                     );
                     parent.panStartRect = .zero;
                   }
@@ -406,7 +443,9 @@ class _CanvasImageResizeHandle extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: colorScheme.onSurface,
+                  // Marked out while cropping, since the same handles
+                  // then do something else.
+                  color: cropping ? colorScheme.primary : colorScheme.onSurface,
                   shape: .circle,
                   border: Border.all(color: colorScheme.surface, width: 2),
                 ),

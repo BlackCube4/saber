@@ -1262,6 +1262,12 @@ class Translations$editor$imageOptions$en {
 	/// en: 'Download'
 	String get download => 'Download';
 
+	/// en: 'Crop'
+	String get crop => 'Crop';
+
+	/// en: 'Undo crop'
+	String get uncrop => 'Undo crop';
+
 	/// en: 'Set as background'
 	String get setAsBackground => 'Set as background';
 

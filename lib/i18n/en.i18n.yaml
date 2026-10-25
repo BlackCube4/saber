@@ -330,6 +330,8 @@ editor:
     title: Image options
     invertible: Invertible
     download: Download
+    crop: Crop
+    uncrop: Undo crop
     setAsBackground: Set as background
     removeAsBackground: Remove as background
     delete: Delete

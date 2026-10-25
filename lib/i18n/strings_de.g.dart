@@ -764,6 +764,8 @@ class _Translations$editor$imageOptions$de extends Translations$editor$imageOpti
 	@override String get title => 'Bildoptionen';
 	@override String get invertible => 'Invertierbar';
 	@override String get download => 'Herunterladen';
+	@override String get crop => 'Zuschneiden';
+	@override String get uncrop => 'Zuschnitt aufheben';
 	@override String get setAsBackground => 'Als Hintergrund festlegen';
 	@override String get removeAsBackground => 'Hintergrund entfernen';
 	@override String get delete => 'Entfernen';

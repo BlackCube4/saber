@@ -42,7 +42,7 @@ sealed class EditorImage extends ChangeNotifier {
   }
 
   int pageIndex;
-  void Function(EditorImage, Rect)? onMoveImage;
+  void Function(EditorImage, Rect, [Rect? srcOffset])? onMoveImage;
   void Function(EditorImage)? onDeleteImage;
   void Function()? onMiscChange;
   final VoidCallback? onLoad;
@@ -85,7 +85,17 @@ sealed class EditorImage extends ChangeNotifier {
   var newImage = false;
 
   /// Whether this image is inverted if Prefs.editorAutoInvert.value
-  bool invertible;
+  bool get invertible => _invertible;
+  set invertible(bool invertible) {
+    if (_invertible == invertible) return;
+    _invertible = invertible;
+    // Whatever is showing the image has to hear about this, or the
+    // change only turns up the next time the image is redrawn for
+    // some other reason.
+    notifyListeners();
+  }
+
+  bool _invertible;
 
   /// The BoxFit used if this is a page's background image
   BoxFit backgroundFit;
@@ -98,7 +108,7 @@ sealed class EditorImage extends ChangeNotifier {
     required this.pageIndex,
     required this.pageSize,
     this.naturalSize = .zero,
-    this.invertible = true,
+    bool invertible = true,
     this.backgroundFit = .contain,
     required this.onMoveImage,
     required this.onDeleteImage,
@@ -108,7 +118,9 @@ sealed class EditorImage extends ChangeNotifier {
     this._dstRect = .zero,
     this.srcRect = .zero,
     this._isThumbnail = false,
-  }) : assert(extension.startsWith('.'));
+    // ignore: prefer_initializing_formals
+  }) : _invertible = invertible,
+       assert(extension.startsWith('.'));
 
   factory fromJson(
     Map<String, dynamic> json, {

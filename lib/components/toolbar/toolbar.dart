@@ -8,11 +8,14 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:keybinder/keybinder.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:saber/components/canvas/canvas_image.dart';
+import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/components/theming/uni_icon.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/export_bar.dart';
+import 'package:saber/components/toolbar/image_bar.dart';
 import 'package:saber/components/toolbar/pen_modal.dart';
 import 'package:saber/components/toolbar/selection_bar.dart';
 import 'package:saber/components/toolbar/size_picker.dart';
@@ -50,6 +53,8 @@ class Toolbar extends StatefulWidget {
     required this.cutSelection,
     required this.pasteClipboard,
     required this.deleteSelection,
+    required this.filePath,
+    required this.setImageAsBackground,
     required this.exportAsSba,
     required this.exportAsPdf,
     required this.exportAsPng,
@@ -80,6 +85,10 @@ class Toolbar extends StatefulWidget {
   final VoidCallback cutSelection;
   final VoidCallback pasteClipboard;
   final VoidCallback deleteSelection;
+
+  /// The note the images belong to, for naming a downloaded one.
+  final String filePath;
+  final ValueChanged<EditorImage> setImageAsBackground;
 
   final Future Function(BuildContext)? exportAsSba;
   final Future Function(BuildContext)? exportAsPdf;
@@ -225,37 +234,53 @@ class _ToolbarState extends State<Toolbar> {
         ),
       ),
       ValueListenableBuilder(
-        valueListenable: toolOptionsType,
-        builder: (context, toolOptionsType, _) {
-          return Collapsible(
-            axis: isToolbarVertical
-                ? CollapsibleAxis.horizontal
-                : CollapsibleAxis.vertical,
-            maintainState: true,
-            collapsed: toolOptionsType == .hide,
-            child: switch (toolOptionsType) {
-              .hide => const SizedBox.square(dimension: SizePicker.smallLength),
-              .pen => PenModal(
-                getTool: () => Pen.currentPen,
-                setTool: widget.setTool,
-              ),
-              .highlighter => PenModal(
-                getTool: () => Highlighter.currentHighlighter,
-                setTool: widget.setTool,
-              ),
-              .pencil => PenModal(
-                getTool: () => Pencil.currentPencil,
-                setTool: widget.setTool,
-              ),
-              .select => SelectionBar(
-                duplicateSelection: widget.duplicateSelection,
-                cutSelection: widget.cutSelection,
-                pasteClipboard: widget.pasteClipboard,
-                deleteSelection: widget.deleteSelection,
-              ),
-            },
-          );
-        },
+        valueListenable: CanvasImage.activeImage,
+        builder: (context, activeImage, _) => ValueListenableBuilder(
+          valueListenable: toolOptionsType,
+          builder: (context, toolOptionsType, _) {
+            // An image with its handles showing takes the options over,
+            // the same way a finished selection does.
+            final type = activeImage != null
+                ? ToolOptions.image
+                : toolOptionsType;
+            return Collapsible(
+              axis: isToolbarVertical
+                  ? CollapsibleAxis.horizontal
+                  : CollapsibleAxis.vertical,
+              maintainState: true,
+              collapsed: type == .hide,
+              child: switch (type) {
+                .hide => const SizedBox.square(
+                  dimension: SizePicker.smallLength,
+                ),
+                .pen => PenModal(
+                  getTool: () => Pen.currentPen,
+                  setTool: widget.setTool,
+                ),
+                .highlighter => PenModal(
+                  getTool: () => Highlighter.currentHighlighter,
+                  setTool: widget.setTool,
+                ),
+                .pencil => PenModal(
+                  getTool: () => Pencil.currentPencil,
+                  setTool: widget.setTool,
+                ),
+                .select => SelectionBar(
+                  duplicateSelection: widget.duplicateSelection,
+                  cutSelection: widget.cutSelection,
+                  pasteClipboard: widget.pasteClipboard,
+                  deleteSelection: widget.deleteSelection,
+                ),
+                .image => ImageBar(
+                  image: activeImage!,
+                  filePath: widget.filePath,
+                  setAsBackground: widget.setImageAsBackground,
+                  redrawImage: () => setState(() {}),
+                ),
+              },
+            );
+          },
+        ),
       ),
       ValueListenableBuilder(
         valueListenable: showColorOptions,
@@ -606,4 +631,4 @@ class _ToolbarState extends State<Toolbar> {
   }
 }
 
-enum ToolOptions { hide, pen, highlighter, pencil, select }
+enum ToolOptions { hide, pen, highlighter, pencil, select, image }

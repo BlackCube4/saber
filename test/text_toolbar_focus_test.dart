@@ -70,7 +70,8 @@ void main() {
     expect(
       quill.focusNode.hasFocus,
       isTrue,
-      reason: 'Tapping a formatting button should not move focus out of the '
+      reason:
+          'Tapping a formatting button should not move focus out of the '
           'text field, otherwise the cursor disappears and typing is lost',
     );
   });

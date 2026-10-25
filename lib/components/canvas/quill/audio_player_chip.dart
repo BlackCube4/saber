@@ -63,7 +63,14 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
   AudioPlayer? _player;
   var _playing = false;
   var _speed = voiceNoteSpeeds.first;
-  Duration _at = Duration.zero;
+
+  /// How far through the recording it is.
+  ///
+  /// A notifier rather than state: this changes ten times a second
+  /// while something is playing, and only the bar and the time beside
+  /// it have any use for it. Setting it as state would rebuild the
+  /// whole player, icons and all, at the same rate.
+  final _at = ValueNotifier(Duration.zero);
   Duration? _length;
 
   /// Set when the recording can't be played, which usually means the
@@ -91,11 +98,11 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
         // The last stretch of a recording arrives after it has
         // finished, which would undo the rewind below.
         if (_finished && at > Duration.zero) return;
-        if (mounted) setState(() => _at = at);
+        if (mounted) _at.value = at;
       })
       ..onPlayerComplete.listen((_) {
         _finished = true;
-        if (mounted) setState(() => _at = Duration.zero);
+        if (mounted) _at.value = Duration.zero;
       });
     return _player = player;
   }
@@ -163,6 +170,7 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
 
   @override
   void dispose() {
+    _at.dispose();
     _player?.dispose();
     super.dispose();
   }
@@ -174,9 +182,6 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
     final missing = _broken || _missing;
     final length = _length;
     final canScrub = !missing && length != null && length > Duration.zero;
-    final played = canScrub
-        ? (_at.inMilliseconds / length.inMilliseconds).clamp(0.0, 1.0)
-        : 0.0;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: cell * 0.1),
@@ -208,23 +213,34 @@ class _AudioPlayerChipState extends State<AudioPlayerChip> {
                 ),
               ),
               Expanded(
-                child: _ProgressBar(
-                  played: played,
-                  color: colorScheme.primary,
-                  thickness: cell * 0.16,
-                  onSeek: canScrub
-                      ? (fraction) =>
-                            _seekTo(fraction * length.inMilliseconds / 1000)
-                      : null,
+                child: ValueListenableBuilder(
+                  valueListenable: _at,
+                  builder: (context, at, _) => _ProgressBar(
+                    played: canScrub
+                        ? (at.inMilliseconds / length.inMilliseconds).clamp(
+                            0.0,
+                            1.0,
+                          )
+                        : 0.0,
+                    color: colorScheme.primary,
+                    thickness: cell * 0.16,
+                    onSeek: canScrub
+                        ? (fraction) =>
+                              _seekTo(fraction * length.inMilliseconds / 1000)
+                        : null,
+                  ),
                 ),
               ),
               SizedBox(width: cell * 0.3),
-              Text(
-                spokenLength(canScrub && _at > Duration.zero ? _at : length),
-                style: TextStyle(
-                  fontSize: cell * 0.4,
-                  height: 1,
-                  color: colorScheme.primary,
+              ValueListenableBuilder(
+                valueListenable: _at,
+                builder: (context, at, _) => Text(
+                  spokenLength(canScrub && at > Duration.zero ? at : length),
+                  style: TextStyle(
+                    fontSize: cell * 0.4,
+                    height: 1,
+                    color: colorScheme.primary,
+                  ),
                 ),
               ),
               SizedBox(width: cell * 0.2),

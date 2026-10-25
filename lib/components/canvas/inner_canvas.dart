@@ -292,11 +292,12 @@ class _InnerCanvasState extends State<InnerCanvas> {
               // written in. Left to itself the editor would put its
               // caret beside the table as well, and take the focus
               // off that cell.
-              onTapDown: (details, positionAt) => _tappedOnATable(
-                controller,
-                positionAt,
-                details.globalPosition,
-              ),
+              //
+              // Only the tap itself is taken: a tap *down* is where
+              // the editor notes where it was tapped, and skipping
+              // that left it with nothing to work from — the next
+              // double tap then went through a null and brought the
+              // editor down.
               onTapUp: (details, positionAt) => _tappedOnATable(
                 controller,
                 positionAt,

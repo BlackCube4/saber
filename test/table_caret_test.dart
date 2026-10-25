@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -93,6 +94,52 @@ void main() {
       quill.controller.document.toPlainText(),
       asInserted,
       reason: 'what is typed in a cell stays in the cell',
+    );
+  });
+
+  testWidgets('A table can be tapped twice without bringing the editor down', (
+    tester,
+  ) async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    setupMockPathProvider();
+    setupMockPrinting();
+    FlavorConfig.setup();
+    await tester.runAsync(FileManager.init);
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: ScreenshotApp(
+          device: GoldenScreenshotDevices.flathub.device,
+          localizationsDelegates: const [
+            GlobalCupertinoLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            FlutterQuillLocalizations.delegate,
+          ],
+          home: Editor(),
+        ),
+      ),
+    );
+    final editorState = tester.state<EditorState>(find.byType(Editor));
+    addTearDown(editorState.cancelAutosaveAndMarkSaved);
+
+    editorState.addTable();
+    await tester.pumpAndSettle();
+
+    // Two taps in quick succession. The editor notes where it was
+    // tapped on the way down and reads that back on a double tap; it
+    // used to be left with nothing there, and went through a null.
+    final cell = find.byKey(TableBlock.cellKey(0, 0));
+    await tester.tap(cell);
+    await tester.pump(kDoubleTapMinTime);
+    await tester.tap(cell);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.descendant(of: cell, matching: find.byType(TextField)),
+      findsOneWidget,
+      reason: 'and the cell is there to be written in',
     );
   });
 

@@ -230,23 +230,43 @@ hergaben: eine eigene Zeichenfläche (`RepaintBoundary`) um die Tabelle
 Sprachnotiz-Widgets von `Material` auf einen einfachen Hintergrund
 (kein messbarer Unterschied; behalten, weil es ein Widget weniger ist).
 
-Was als Nächstes zu prüfen wäre, falls es wieder ruckelt:
+### Was nachgesehen und als erledigt befunden wurde
 
-1. **Echte Zahlen holen.** Eine Profile-Version, die beim Scrollen die
-   Bildzeiten ausgibt (`SchedulerBinding.addTimingsCallback`). Alles
-   andere ist Raten; die Testumgebung hat keine Grafikkarte.
-2. **Striche.** `CanvasPainter` zeichnet bei jedem Bild alle Striche
-   einer Seite neu. Bei vielen Strichen wäre das der nächste große
-   Posten — eine fertige Ebene pro Seite, die nur bei Änderungen neu
-   entsteht, wäre der Weg.
-3. **Seiten außerhalb des Sichtfelds.** Werden sie gebaut? Wenn ja,
-   lohnt es, sie als Platzhalter zu bauen (`Canvas(placeholder: true)`
-   gibt es schon).
-4. **Bilder.** Ein großes Foto wird in voller Auflösung gehalten; eine
-   kleinere Fassung fürs Anzeigen wäre Speicher und Zeichenzeit.
-5. **Das Sprachnotiz-Widget** fragt beim Abspielen zehnmal pro Sekunde
-   nach der Position und baut sich neu. Nur während des Abspielens,
-   aber messbar wäre es.
+Drei naheliegende Verdächtige sind in Saber bereits abgeräumt — nachgesehen,
+bevor daran gebaut wurde:
+
+- **Striche werden nicht bei jedem Bild neu gezeichnet.**
+  `CanvasPainter.shouldRepaint` gibt false zurück, solange sich nichts
+  ändert, und jede Seite ist eine eigene Zeichenfläche. Beim Schieben
+  wird die fertige Ebene wiederverwendet.
+- **Seiten außerhalb des Sichtfelds** werden schon als Platzhalter
+  gebaut (`_PagesBuilder` in `canvas_gesture_detector.dart`).
+- **Große Bilder** werden beim Einfügen auf `stows.maxImageSize`
+  verkleinert (`png_editor_image.dart`), nicht in voller Auflösung
+  gehalten.
+
+Der eine Posten, der wirklich dastand, war selbstgemacht: die 27
+Textfelder der Tabellen.
+
+### Wie man echte Zahlen bekommt
+
+`lib/data/frame_times.dart` meldet in einer Profile-Version jedes Bild,
+das über sein Zeitbudget läuft, aufgeteilt in `build` (was Dart rechnet)
+und `raster` (was die Grafikkarte tut). Welche der beiden Hälften über
+dem Budget liegt, sagt, wo zu suchen ist.
+
+```bash
+cd ~/Dokumente/Claude/saber && PATH="$PWD/submodules/flutter/bin:$PATH" flutter build linux --profile
+build/linux/x64/profile/bundle/saber
+```
+
+Solange die Bilder schnell genug sind, steht da nichts. Alles andere —
+auch die Tabelle oben — ist in einer Testumgebung ohne Grafikkarte
+gemessen und taugt nur zum Vergleichen, nicht als absolute Zeit.
+
+Noch offen und klein: das Sprachnotiz-Widget baute beim Abspielen
+zehnmal pro Sekunde neu; inzwischen bauen nur noch der Balken und die
+Zeit daneben neu.
 
 ---
 

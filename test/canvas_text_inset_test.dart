@@ -17,7 +17,8 @@ void main() {
         expect(
           InnerCanvas.quillPadding(pattern, lineHeight).left,
           lineHeight,
-          reason: '$pattern repeats every line height, so a full line '
+          reason:
+              '$pattern repeats every line height, so a full line '
               'height leaves exactly one cell free',
         );
       }

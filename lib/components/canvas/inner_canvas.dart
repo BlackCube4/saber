@@ -6,6 +6,7 @@ import 'package:saber/components/canvas/_canvas_painter.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/quill/tab_embed.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/prefs.dart';
@@ -185,6 +186,21 @@ class _InnerCanvasState extends State<InnerCanvas> {
                   ? t.editor.quill.typeSomething
                   : null,
               showCursor: true,
+              embedBuilders: [
+                TabEmbedBuilder(lineHeight: widget.coreInfo.lineHeight),
+              ],
+              // Tab puts a gap in the line that reaches the next cell
+              // of the grid, rather than indenting the whole line or
+              // typing a space. See TabEmbed.
+              //
+              // Taken here rather than through customShortcuts: the
+              // editor's own key handling sits inside those and eats
+              // tab before they are reached.
+              // ignore: experimental_member_use
+              onKeyPressed: (event, node) => handleTabKey(
+                event,
+                widget.coreInfo.pages[widget.pageIndex].quill.controller,
+              ),
               keyboardAppearance: invert ? .dark : .light,
               padding: InnerCanvas.quillPadding(
                 widget.coreInfo.backgroundPattern,

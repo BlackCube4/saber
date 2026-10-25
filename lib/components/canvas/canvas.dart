@@ -24,6 +24,7 @@ class Canvas extends StatelessWidget {
     required this.currentSelection,
     required this.setAsBackground,
     this.onTypeAt,
+    this.onTextChanged,
     required this.currentTool,
     required this.currentScale,
     this.placeholder = false,
@@ -41,6 +42,10 @@ class Canvas extends StatelessWidget {
 
   final void Function(EditorImage image)? setAsBackground;
   final void Function(int pageIndex, int row)? onTypeAt;
+
+  /// Called when a table's cell is typed in, which the document
+  /// itself doesn't notice. See TableData.
+  final VoidCallback? onTextChanged;
 
   final Tool currentTool;
   final double currentScale;
@@ -129,6 +134,7 @@ class Canvas extends StatelessWidget {
                       currentSelection: currentSelection,
                       setAsBackground: setAsBackground,
                       onTypeAt: onTypeAt,
+                      onTextChanged: onTextChanged,
                       currentToolIsSelect: currentTool.toolId == ToolId.select,
                       currentScale: currentScale,
                     ),

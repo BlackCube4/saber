@@ -44,6 +44,10 @@ sealed class EditorImage extends ChangeNotifier {
   int pageIndex;
   void Function(EditorImage, Rect, [Rect? srcOffset])? onMoveImage;
   void Function(EditorImage)? onDeleteImage;
+
+  /// Asks for this image to be moved one step towards the front of
+  /// the page, or towards the back. See EditorPage.restackImage.
+  void Function(EditorImage, {required bool forward})? onRestackImage;
   void Function()? onMiscChange;
   final VoidCallback? onLoad;
 

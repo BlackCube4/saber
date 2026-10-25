@@ -48,6 +48,7 @@ class Toolbar extends StatefulWidget {
     required this.isRedoPossible,
     required this.toggleFingerDrawing,
     required this.pickPhoto,
+    required this.addTable,
     required this.toggleRecording,
     required this.isRecording,
     required this.paste,
@@ -82,6 +83,7 @@ class Toolbar extends StatefulWidget {
   final VoidCallback pickPhoto;
 
   /// Starts a voice note, or ends the one being recorded.
+  final VoidCallback addTable;
   final VoidCallback toggleRecording;
   final bool isRecording;
 
@@ -521,6 +523,16 @@ class _ToolbarState extends State<Toolbar> {
                 child: const AdaptiveIcon(
                   icon: Icons.photo,
                   cupertinoIcon: CupertinoIcons.photo,
+                ),
+              ),
+              ToolbarIconButton(
+                tooltip: t.editor.toolbar.table,
+                enabled: !widget.readOnly,
+                onPressed: widget.addTable,
+                padding: buttonPadding,
+                child: const AdaptiveIcon(
+                  icon: Icons.table_chart_outlined,
+                  cupertinoIcon: CupertinoIcons.table,
                 ),
               ),
               ToolbarIconButton(

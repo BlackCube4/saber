@@ -219,6 +219,7 @@ class _Translations$editor$de extends Translations$editor$en {
 
 	// Translations
 	@override String get voiceNoteUnplayable => 'Diese Aufnahme lässt sich auf diesem Gerät nicht abspielen';
+	@override late final _Translations$editor$table$de table = _Translations$editor$table$de._(_root);
 	@override late final _Translations$editor$toolbar$de toolbar = _Translations$editor$toolbar$de._(_root);
 	@override late final _Translations$editor$pens$de pens = _Translations$editor$pens$de._(_root);
 	@override late final _Translations$editor$penOptions$de penOptions = _Translations$editor$penOptions$de._(_root);
@@ -675,6 +676,19 @@ class _Translations$profile$faq$3$de extends Translations$profile$faq$3$en {
 	@override String get a => 'Drücke oben den „${_root.profile.quickLinks.deleteAccount}“-Button und melde dich gegebenenfalls an.\nWenn du den offiziellen Saber-Server nutzt, wird dein Account automatisch nach einer Woche gelöscht. Du kannst mich während dieser Woche unter adilhanney@disroot.org kontaktieren um die Löschung rückgängig zu machen.\nWenn du einen anderen Server nutzt, kann es sein, dass du deinen Account nicht löschen kannst: Für mehr Information kannst du in der Datenschutzbestimmung des Servers nachgucken.';
 }
 
+// Path: editor.table
+class _Translations$editor$table$de extends Translations$editor$table$en {
+	_Translations$editor$table$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get addRow => 'Zeile hinzufügen';
+	@override String get removeRow => 'Diese Zeile entfernen';
+	@override String get addColumn => 'Spalte hinzufügen';
+	@override String get removeColumn => 'Diese Spalte entfernen';
+}
+
 // Path: editor.toolbar
 class _Translations$editor$toolbar$de extends Translations$editor$toolbar$en {
 	_Translations$editor$toolbar$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -686,6 +700,7 @@ class _Translations$editor$toolbar$de extends Translations$editor$toolbar$en {
 	@override String get select => 'Auswählen';
 	@override String get toggleEraser => 'Radierer umschalten (Strg + E)';
 	@override String get photo => 'Foto';
+	@override String get table => 'Tabelle';
 	@override String get voiceNote => 'Sprachnotiz';
 	@override String get stopRecording => 'Aufnahme beenden';
 	@override String get noMicrophone => 'Kein Zugriff auf das Mikrofon';
@@ -770,6 +785,8 @@ class _Translations$editor$imageOptions$de extends Translations$editor$imageOpti
 	@override String get download => 'Herunterladen';
 	@override String get crop => 'Zuschneiden';
 	@override String get uncrop => 'Zuschnitt aufheben';
+	@override String get bringForward => 'Nach vorn holen';
+	@override String get sendBackward => 'Nach hinten schieben';
 	@override String get setAsBackground => 'Als Hintergrund festlegen';
 	@override String get removeAsBackground => 'Hintergrund entfernen';
 	@override String get delete => 'Entfernen';

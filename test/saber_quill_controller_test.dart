@@ -53,7 +53,7 @@ void main() {
   group('A line that wraps by itself:', () {
     /// Pretends a paragraph needs a second row once it passes 5
     /// characters, so the test doesn't depend on a real font.
-    int measure(String paragraph) => paragraph.length > 5 ? 2 : 1;
+    int measure(int row, String paragraph) => paragraph.length > 5 ? 2 : 1;
 
     testWidgets('uses up a blank row, so the text below stays put', (
       tester,
@@ -141,7 +141,7 @@ void main() {
   });
 
   group('While the editor is handling a keystroke:', () {
-    int measure(String paragraph) => paragraph.length > 5 ? 2 : 1;
+    int measure(int row, String paragraph) => paragraph.length > 5 ? 2 : 1;
 
     /// The editor hands a change to the controller and keeps its own
     /// copy of the text it expects to see afterwards. If the controller

@@ -12,6 +12,7 @@ import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/canvas/quill/audio_embed.dart';
+import 'package:saber/components/canvas/quill/delta_json.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/saber_quill_controller.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -174,7 +175,12 @@ class EditorPage extends ChangeNotifier implements HasSize {
         controller: json['q'] != null
             ? SaberQuillController(
                 document: Document.fromJson(
-                  AudioSources.rewrite(json['q'] as List, (source) {
+                  // Typed first: what a file gives back is keyed by
+                  // dynamic, which Quill refuses, and a table's rows
+                  // have to be changeable where they lie.
+                  AudioSources.rewrite(quillReadable(json['q'] as List), (
+                    source,
+                  ) {
                     // sbnPath is Saber's own path for the note; the
                     // attachment beside it has to be turned into a
                     // real one before anything can play it.
@@ -225,6 +231,24 @@ class EditorPage extends ChangeNotifier implements HasSize {
       ),
     if (backgroundImage != null) 'b': backgroundImage?.toJson(assets),
   };
+
+  /// Moves [image] one step towards the front of the page, or towards
+  /// the back, and says whether there was anywhere to move it.
+  ///
+  /// The images of a page are drawn in the order they are kept in, so
+  /// this order is what decides which of two overlapping images is on
+  /// top. Both stay behind anything written on the page either way.
+  bool restackImage(EditorImage image, {required bool forward}) {
+    final at = images.indexOf(image);
+    if (at < 0) return false;
+    final to = at + (forward ? 1 : -1);
+    if (to < 0 || to >= images.length) return false;
+
+    images
+      ..removeAt(at)
+      ..insert(to, image);
+    return true;
+  }
 
   /// Inserts a stroke, while keeping the strokes sorted by
   /// pen type and color.

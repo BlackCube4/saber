@@ -85,10 +85,7 @@ class AudioEmbedBuilder extends EmbedBuilder {
   /// How far below the top of a line of writing the grid's own line
   /// falls.
   ///
-  /// The text sits in a box exactly one cell tall, but that box starts
-  /// at the padding above the first line rather than on a line of the
-  /// grid, so the two are offset against each other. See
-  /// [gridOffsetInLine].
+  /// See [gridOffsetInLine], which works it out.
   final double gridOffset;
 
   /// How much of a line sits above the baseline its letters stand on.
@@ -98,19 +95,6 @@ class AudioEmbedBuilder extends EmbedBuilder {
   /// makes the line taller, and every line after it would then be out
   /// of step with the grid. The rest is drawn as overhang.
   final double roomAboveTheBaseline;
-
-  /// [gridOffset] for text laid out below [paddingAboveTheFirstLine].
-  ///
-  /// Lines are one [lineHeight] tall, so every line sits the same
-  /// distance off the grid: whatever is left over of the padding above
-  /// the first one.
-  static double gridOffsetInLine({
-    required double paddingAboveTheFirstLine,
-    required int lineHeight,
-  }) {
-    final overshoot = paddingAboveTheFirstLine % lineHeight;
-    return overshoot == 0 ? lineHeight.toDouble() : lineHeight - overshoot;
-  }
 
   @override
   String get key => AudioEmbed.kType;

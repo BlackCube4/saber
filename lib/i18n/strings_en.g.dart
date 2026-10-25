@@ -308,6 +308,7 @@ class Translations$editor$en {
 	/// en: 'This recording cannot be played on this device'
 	String get voiceNoteUnplayable => 'This recording cannot be played on this device';
 
+	late final Translations$editor$table$en table = Translations$editor$table$en.internal(_root);
 	late final Translations$editor$toolbar$en toolbar = Translations$editor$toolbar$en.internal(_root);
 	late final Translations$editor$pens$en pens = Translations$editor$pens$en.internal(_root);
 	late final Translations$editor$penOptions$en penOptions = Translations$editor$penOptions$en.internal(_root);
@@ -1081,6 +1082,27 @@ class Translations$profile$faq$3$en {
 	String get a => 'Tap on the "${_root.profile.quickLinks.deleteAccount}" button above, and login if needed.\nIf you are using the official Saber server, your account will be deleted after a 1 week grace period. You can contact me at adilhanney@disroot.org during this period to cancel the deletion.\nIf you are using a third party server, there might not be an option to delete your account: you\'ll need to consult the server\'s privacy policy for more information.';
 }
 
+// Path: editor.table
+class Translations$editor$table$en {
+	Translations$editor$table$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add a row'
+	String get addRow => 'Add a row';
+
+	/// en: 'Take out this row'
+	String get removeRow => 'Take out this row';
+
+	/// en: 'Add a column'
+	String get addColumn => 'Add a column';
+
+	/// en: 'Take out this column'
+	String get removeColumn => 'Take out this column';
+}
+
 // Path: editor.toolbar
 class Translations$editor$toolbar$en {
 	Translations$editor$toolbar$en.internal(this._root);
@@ -1100,6 +1122,9 @@ class Translations$editor$toolbar$en {
 
 	/// en: 'Images'
 	String get photo => 'Images';
+
+	/// en: 'Table'
+	String get table => 'Table';
 
 	/// en: 'Voice note'
 	String get voiceNote => 'Voice note';
@@ -1280,6 +1305,12 @@ class Translations$editor$imageOptions$en {
 
 	/// en: 'Undo crop'
 	String get uncrop => 'Undo crop';
+
+	/// en: 'Bring forward'
+	String get bringForward => 'Bring forward';
+
+	/// en: 'Send backward'
+	String get sendBackward => 'Send backward';
 
 	/// en: 'Set as background'
 	String get setAsBackground => 'Set as background';

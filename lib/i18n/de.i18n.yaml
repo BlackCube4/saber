@@ -279,11 +279,17 @@ update:
   downloadNotAvailableYet: Der Download ist für deine Platform noch nicht verfügbar. Bitte schaue in Kürze noch einmal nach.
 editor:
   voiceNoteUnplayable: Diese Aufnahme lässt sich auf diesem Gerät nicht abspielen
+  table:
+    addRow: Zeile hinzufügen
+    removeRow: Diese Zeile entfernen
+    addColumn: Spalte hinzufügen
+    removeColumn: Diese Spalte entfernen
   toolbar:
     toggleColors: Farben umschalten (Strg + C)
     select: Auswählen
     toggleEraser: Radierer umschalten (Strg + E)
     photo: Foto
+    table: Tabelle
     voiceNote: Sprachnotiz
     stopRecording: Aufnahme beenden
     noMicrophone: Kein Zugriff auf das Mikrofon
@@ -336,6 +342,8 @@ editor:
     download: Herunterladen
     crop: Zuschneiden
     uncrop: Zuschnitt aufheben
+    bringForward: Nach vorn holen
+    sendBackward: Nach hinten schieben
     setAsBackground: Als Hintergrund festlegen
     removeAsBackground: Hintergrund entfernen
     delete: Entfernen

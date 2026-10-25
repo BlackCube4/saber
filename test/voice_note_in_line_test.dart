@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/quill/audio_embed.dart';
 import 'package:saber/components/canvas/quill/audio_player_chip.dart';
+import 'package:saber/components/canvas/quill/grid_lines.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 
 /// Loads one of the fonts that can be written in, under its own name.
@@ -54,7 +55,7 @@ Future<({double lineHeight, Rect player})> _layOutALine(
 
   final builder = AudioEmbedBuilder(
     lineHeight: cell,
-    gridOffset: AudioEmbedBuilder.gridOffsetInLine(
+    gridOffset: gridOffsetInLine(
       paddingAboveTheFirstLine: padding.top,
       lineHeight: cell,
     ),

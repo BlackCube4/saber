@@ -279,11 +279,17 @@ update:
   downloadNotAvailableYet: The download isn't available yet for your platform. Please check back shortly.
 editor:
   voiceNoteUnplayable: This recording cannot be played on this device
+  table:
+    addRow: Add a row
+    removeRow: Take out this row
+    addColumn: Add a column
+    removeColumn: Take out this column
   toolbar:
     toggleColors: Toggle colors (Ctrl C)
     select: Select
     toggleEraser: Toggle eraser (Ctrl E)
     photo: Images
+    table: Table
     voiceNote: Voice note
     stopRecording: Stop recording
     noMicrophone: Not allowed to use the microphone
@@ -336,6 +342,8 @@ editor:
     download: Download
     crop: Crop
     uncrop: Undo crop
+    bringForward: Bring forward
+    sendBackward: Send backward
     setAsBackground: Set as background
     removeAsBackground: Remove as background
     delete: Delete

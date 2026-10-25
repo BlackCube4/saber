@@ -20,7 +20,9 @@ import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/components/canvas/quill/audio_embed.dart';
+import 'package:saber/components/canvas/quill/table_embed.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
 import 'package:saber/components/editor/recording_banner.dart';
@@ -234,6 +236,7 @@ class EditorState extends State<Editor> {
         for (final image in page.images) {
           image.onMoveImage = onMoveImage;
           image.onDeleteImage = onDeleteImage;
+          image.onRestackImage = onRestackImage;
           image.onMiscChange = autosaveAfterDelay;
         }
       }
@@ -400,6 +403,15 @@ class EditorState extends State<Editor> {
           // turning the page again puts it back
           coreInfo.pages[item.pageIndex].rotate();
 
+        case .imageForward || .imageBackward:
+          // a step the other way puts it back
+          for (final image in item.images) {
+            coreInfo.pages[item.pageIndex].restackImage(
+              image,
+              forward: item.type == .imageBackward,
+            );
+          }
+
         case .insertPage:
           // remove the page at the given index
           coreInfo.pages.removeAt(item.pageIndex);
@@ -479,6 +491,10 @@ class EditorState extends State<Editor> {
         undo(item.copyWith(type: .draw));
       case .rotatePage:
         undo(item);
+      case .imageForward:
+        undo(item.copyWith(type: .imageBackward));
+      case .imageBackward:
+        undo(item.copyWith(type: .imageForward));
       case .deletePage:
         undo(item.copyWith(type: .insertPage));
       case .insertPage:
@@ -851,6 +867,24 @@ class EditorState extends State<Editor> {
     autosaveAfterDelay();
   }
 
+  /// Moves an image a step towards the front of its page, or towards
+  /// the back, so that overlapping images can be ordered.
+  void onRestackImage(EditorImage image, {required bool forward}) {
+    final page = coreInfo.pages[image.pageIndex];
+    if (!page.restackImage(image, forward: forward)) return;
+
+    history.recordChange(
+      EditorHistoryItem(
+        type: forward ? .imageForward : .imageBackward,
+        pageIndex: image.pageIndex,
+        strokes: [],
+        images: [image],
+      ),
+    );
+    setState(() {});
+    autosaveAfterDelay();
+  }
+
   void listenToQuillChanges(QuillStruct quill, int pageIndex) {
     quill.changeSubscription?.cancel();
     quill.changeSubscription = quill.controller.changes.listen((event) {
@@ -1196,6 +1230,9 @@ class EditorState extends State<Editor> {
       ),
     );
     createPage(currentPageIndex);
+    for (final image in images) {
+      image.onRestackImage = onRestackImage;
+    }
     coreInfo.pages[currentPageIndex].images.addAll(images);
     autosaveAfterDelay();
 
@@ -1327,6 +1364,9 @@ class EditorState extends State<Editor> {
       for (final stroke in pasted.strokes) {
         page.insertStroke(stroke);
       }
+      for (final image in pasted.images) {
+        image.onRestackImage = onRestackImage;
+      }
       page.images.addAll(pasted.images);
 
       history.recordChange(
@@ -1363,11 +1403,7 @@ class EditorState extends State<Editor> {
         : null;
     final row = measure == null
         ? visualRow
-        : TextPadding.rowForVisualRow(
-            text,
-            visualRow,
-            (row, paragraph) => measure(paragraph),
-          );
+        : TextPadding.rowForVisualRow(text, visualRow, measure);
 
     final plan = TextPadding.caretFor(text, row: row);
     final bounds = TextPadding.rowBounds(text, row);
@@ -1396,6 +1432,32 @@ class EditorState extends State<Editor> {
       }
       quill.focusNode.requestFocus();
     });
+  }
+
+  /// Puts a table into the page's text, on a line of its own.
+  void addTable() {
+    if (coreInfo.readOnly) return;
+
+    final page = coreInfo.pages[currentPageIndex];
+    final padding = InnerCanvas.quillPadding(
+      page.backgroundPattern ?? coreInfo.backgroundPattern,
+      coreInfo.lineHeight,
+    );
+    insertTable(
+      page.quill.controller,
+      // A new table is never put in wider than the page it goes on.
+      roomInCells:
+          ((page.size.width - padding.horizontal) / coreInfo.lineHeight)
+              .floor(),
+    );
+
+    // A table is written in, so the text tool is what to leave the
+    // user holding.
+    setState(() {
+      currentTool = Tool.textEditing;
+      quillFocus.value = page.quill..focusNode.requestFocus();
+    });
+    autosaveAfterDelay();
   }
 
   final voiceNotes = VoiceNotes();
@@ -1833,6 +1895,7 @@ class EditorState extends State<Editor> {
             lastSeenPointerCount = 0;
           },
           pickPhoto: _pickPhotos,
+          addTable: addTable,
           toggleRecording: toggleRecording,
           isRecording: isRecording,
           paste: paste,
@@ -2127,6 +2190,7 @@ class EditorState extends State<Editor> {
         return selectResult;
       }(),
       onTypeAt: typeAt,
+      onTextChanged: autosaveAfterDelay,
       setAsBackground: setImageAsBackground,
       currentTool: currentTool,
       currentScale: _transformationController.value.approxScale,

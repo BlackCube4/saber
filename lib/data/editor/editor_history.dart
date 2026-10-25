@@ -246,4 +246,9 @@ enum EditorHistoryItemType {
   backgroundPattern,
   pageBackgroundPattern,
   rotatePage,
+
+  /// An image moved one step towards the front of its page, or, for
+  /// [imageBackward], towards the back. See EditorPage.restackImage.
+  imageForward,
+  imageBackward,
 }

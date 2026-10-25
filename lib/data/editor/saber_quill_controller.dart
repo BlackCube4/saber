@@ -13,13 +13,18 @@ import 'package:saber/data/editor/text_padding.dart';
 class SaberQuillController extends QuillController {
   new({required super.document, required super.selection});
 
-  /// How many rows a paragraph takes once it is laid out on the page.
+  /// How many rows the paragraph on a row takes once it is laid out
+  /// on the page.
   ///
   /// Set by whatever is displaying the document, since only that knows
   /// how wide the page is and which font is in use. Without it, a line
   /// that wraps by itself pushes everything below it down, because the
   /// document gains no row that could be set against a blank one.
-  int Function(String paragraph)? measureWrappedRows;
+  ///
+  /// The row is given as well as the text, because a line that holds
+  /// a table is as tall as the table and its text says nothing about
+  /// that.
+  int Function(int row, String paragraph)? measureWrappedRows;
 
   factory basic() => SaberQuillController(
     document: Document(),
@@ -112,7 +117,7 @@ class SaberQuillController extends QuillController {
     if (measure == null) return null;
     final bounds = TextPadding.rowBounds(text, row);
     if (bounds == null) return null;
-    return measure(text.substring(bounds.start, bounds.end));
+    return measure(row, text.substring(bounds.start, bounds.end));
   }
 
   /// Takes back one blank row below the caret, so that the row the user

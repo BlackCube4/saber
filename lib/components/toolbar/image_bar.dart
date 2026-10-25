@@ -104,6 +104,30 @@ class ImageBar extends StatelessWidget {
             ),
             IconButton(
               onPressed: () {
+                image.onRestackImage?.call(image, forward: false);
+                redrawImage();
+              },
+              style: _style(context),
+              tooltip: t.editor.imageOptions.sendBackward,
+              icon: const AdaptiveIcon(
+                icon: Icons.flip_to_back,
+                cupertinoIcon: CupertinoIcons.square_stack_3d_down_right,
+              ),
+            ),
+            IconButton(
+              onPressed: () {
+                image.onRestackImage?.call(image, forward: true);
+                redrawImage();
+              },
+              style: _style(context),
+              tooltip: t.editor.imageOptions.bringForward,
+              icon: const AdaptiveIcon(
+                icon: Icons.flip_to_front,
+                cupertinoIcon: CupertinoIcons.square_stack_3d_up,
+              ),
+            ),
+            IconButton(
+              onPressed: () {
                 image.onDeleteImage?.call(image);
                 redrawImage();
               },
